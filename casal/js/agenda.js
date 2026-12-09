@@ -187,7 +187,9 @@ Views.agenda = (() => {
       U.$('a', m.el).onclick = () => m.fechar();
       return;
     }
-    editar(Store.get().agenda.find(x => x.id === id));
+    const ev = Store.get().agenda.find(x => x.id === id);
+    if (ev && ev.origem === 'lazer') { location.hash = 'lazer'; setTimeout(() => Views.lazer.abrir(id.slice(3)), 250); return; }
+    editar(ev);
   }
 
   function editar(ev, data = U.hoje(), hora = '') {

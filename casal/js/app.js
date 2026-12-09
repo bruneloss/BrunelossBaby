@@ -3,7 +3,7 @@
 const App = (() => {
   const ROTAS = [
     ['inicio', '🏠', 'Início'], ['tarefas', '🧹', 'Tarefas'], ['mercado', '🛒', 'Mercado'], ['sonhos', '🌈', 'Sonhos'],
-    ['financas', '📊', 'Finanças'], ['contas', '💸', 'Contas'], ['agenda', '📅', 'Agenda'], ['relax', '🛋️', 'Relaxamento'],
+    ['financas', '📊', 'Finanças'], ['contas', '💸', 'Contas'], ['agenda', '📅', 'Agenda'], ['relax', '🛋️', 'Relaxamento'], ['lazer', '🎡', 'Lazer'],
   ];
   let atual = null, pendente = null, segurando = false, adiado = false;
   /* Enquanto um boneco anda pela sala, não redesenha a tela (senão a animação some) */
@@ -20,6 +20,7 @@ const App = (() => {
   function nav() {
     const e = Store.get(), eu = Local.get().eu;
     U.$('#menu').innerHTML = ROTAS.map(([id, ic, nome]) => `<a href="#${id}" class="${id === atual ? 'ativo' : ''}"><span class="ic">${ic}</span><span>${nome}</span>${id === 'inicio' && Views.inicio.totalAlertas() ? '<i class="ponto-alerta"></i>' : ''}</a>`).join('');
+    const ativo = U.$('#menu a.ativo'); if (ativo) ativo.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     U.$('#quemSou').innerHTML = eu ? `<span class="avatar ${eu.toLowerCase()}">${U.esc(Store.nome(eu)).slice(0, 1).toUpperCase()}</span>` : '👤';
     U.$('#quemSou').title = eu ? `Usando como ${Store.nome(eu)}` : 'Escolher quem está usando';
     const [st] = Sync.status();

@@ -4,7 +4,7 @@ const Amor = (() => {
   const MOTIVOS = {
     recado: '💌 Recadinhos', tarefa: '🧹 Tarefas', prioridade: '🚨 Prioridades', beijo: '💋 Beijinhos',
     rega: '🪴 Planta regada', musica: '🎵 Música', indicacao: '🎬 Indicações', conta: '💸 Contas pagas',
-    mercado: '🛒 Mercado', sonho: '🌈 Passos dos sonhos',
+    mercado: '🛒 Mercado', sonho: '🌈 Passos dos sonhos', lazer: '🎡 Rolês feitos',
   };
   const NIVEIS = ['Paquera', 'Ficando', 'Namorinho', 'Grudinho', 'Casal fofo', 'Parceiros de vida', 'Almas gêmeas', 'Amor lendário'];
   const POR_NIVEL = 150;
