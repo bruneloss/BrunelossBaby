@@ -49,6 +49,7 @@ const Store = (() => {
     contas: [],
     agenda: [],
     indicacoes: [],
+    lazer: [],
     amor: { total: 0, dias: {} },
     casa: CASA_PADRAO(),
   });
@@ -191,7 +192,7 @@ const Sync = (() => {
     const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
   });
   const V = '10.12.2';
-  const CHAVES = ['casal', 'diasAtivos', 'mensagens', 'prioridades', 'tarefas', 'mercado', 'sonhos', 'contas', 'agenda', 'indicacoes', 'amor', 'casa'];
+  const CHAVES = ['casal', 'diasAtivos', 'mensagens', 'prioridades', 'tarefas', 'mercado', 'sonhos', 'contas', 'agenda', 'indicacoes', 'amor', 'casa', 'lazer'];
 
   /* Mantém os documentos pequenos: recados de até 6 meses e tarefas de até 4 meses */
   function podar(e) {

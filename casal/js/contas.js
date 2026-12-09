@@ -31,7 +31,7 @@ const Contas = (() => {
 
   /* Contas que entram como despesa fixa da pessoa no relatório financeiro */
   function paraPessoa(ym, p) {
-    return doMes(ym).filter(c => c.responsavel === p || c.responsavel === 'AB')
+    return doMes(ym).filter(c => c.origem !== 'lazer' && (c.responsavel === p || c.responsavel === 'AB'))
       .map(c => ({ ...c, valorPessoa: c.responsavel === 'AB' ? c.valorMes / 2 : c.valorMes }));
   }
 
@@ -41,7 +41,9 @@ const Contas = (() => {
       c.pagamentos = c.pagamentos || {};
       if (v && !c.pagamentos[ym]) Amor.somar(s, 4, 'conta');
       if (!v && c.pagamentos[ym]) Amor.somar(s, -4, 'conta');
+      const mudou = !!c.pagamentos[ym] !== !!v;
       if (v) c.pagamentos[ym] = true; else delete c.pagamentos[ym];
+      if (mudou && c.origem === 'lazer') Lazer.aoPagarConta(s, c, ym, v); // pagar a reserva = guardar no rolê
     });
   }
 
