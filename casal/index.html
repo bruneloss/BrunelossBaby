@@ -59,7 +59,20 @@
   <script src="js/app.js"></script>
   <script>
     // app instalável: registra o service worker (não roda dentro do claude.ai)
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      /* Quando sai uma versão nova, ela assume e a tela recarrega sozinha (só se já havia uma versão antiga rodando). */
+      const tinhaVersao = !!navigator.serviceWorker.controller;
+      let recarregou = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!tinhaVersao || recarregou) return;
+        recarregou = true; location.reload();
+      });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        const checar = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checar(); });
+        setInterval(checar, 30 * 60 * 1000);
+      }).catch(() => {});
+    }
   </script>
 </body>
 </html>
