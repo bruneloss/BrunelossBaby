@@ -36,6 +36,26 @@ const Musica = (() => {
     },
   };
 
+  // discos da lojinha
+  const LOJA = {
+    forro: {
+      nome: 'Forrozinho do Sofá', estilo: 'xote de 8 bits', capa: '#E04848', bpm: 138, passos: 8, onda: 'square', bateria: 'k.hsk.hs', loja: true,
+      acordes: [['G2', 'D3'], ['G2', 'D3'], ['C3', 'G3'], ['D3', 'A3'], ['G2', 'D3'], ['E2', 'B2'], ['A2', 'E3'], ['D3', 'A3']],
+      melodia: 'D5 _ B4 D5 G5 _ F#5 E5 | D5 _ B4 _ G4 _ _ _ | E5 _ C5 E5 G5 _ A5 G5 | F#5 _ A5 _ D5 _ _ _ | B5 _ A5 G5 F#5 _ G5 _ | E5 _ B4 _ E5 _ G5 _ | A5 _ G5 _ E5 _ C#5 _ | D5 _ _ _ F#5 _ A5 _',
+    },
+    festa: {
+      nome: 'Festinha Pixel', estilo: 'discoteca de fliperama', capa: '#F28DB2', bpm: 124, passos: 8, onda: 'square', bateria: 'khshkhsh', loja: true,
+      acordes: [['A2', 'E3'], ['A2', 'E3'], ['D3', 'A3'], ['E3', 'B3'], ['F2', 'C3'], ['G2', 'D3'], ['A2', 'E3'], ['E2', 'B2']],
+      melodia: 'A4 C5 E5 A5 _ E5 C5 _ | A4 C5 E5 G5 _ E5 C5 _ | D5 F5 A5 D6 _ A5 F5 _ | E5 G#5 B5 E6 _ B5 G#5 _ | F5 _ A5 _ C6 _ A5 _ | G5 _ B5 _ D6 _ B5 _ | C6 B5 A5 G5 A5 _ E5 _ | E5 _ G#5 _ B5 _ _ _',
+    },
+    estrelas: {
+      nome: 'Serenata das Estrelas', estilo: 'romântica de luar', capa: '#24305E', bpm: 88, passos: 6, onda: 'triangle', bateria: 'k.....', loja: true,
+      acordes: [['F2', 'C3'], ['D3', 'A3'], ['A#2', 'F3'], ['C3', 'G3'], ['F2', 'C3'], ['A2', 'E3'], ['A#2', 'F3'], ['C3', 'G3']],
+      melodia: 'C5 _ F5 _ A5 _ | A5 _ G5 _ F5 _ | D5 _ F5 _ A#5 _ | A5 _ _ _ G5 _ | F5 _ A5 _ C6 _ | E5 _ _ _ C5 _ | D5 _ F5 _ A5 _ | G5 _ _ _ - -',
+    },
+  };
+  Object.assign(FAIXAS, LOJA);
+
   const NOTAS = { C: -9, 'C#': -8, D: -7, 'D#': -6, E: -5, F: -4, 'F#': -3, G: -2, 'G#': -1, A: 0, 'A#': 1, B: 2 };
   const freq = n => { const m = n.match(/^([A-G]#?)(\d)$/); return 440 * Math.pow(2, (NOTAS[m[1]] + (m[2] - 4) * 12) / 12); };
 
@@ -82,7 +102,7 @@ const Musica = (() => {
       let n = 1; while (toks[i + n] === '_') n++;
       mel[i] = { f: freq(t), n };
     });
-    return { mel, total: toks.length };
+    return { LOJA, mel, total: toks.length };
   }
 
   function agendar() {

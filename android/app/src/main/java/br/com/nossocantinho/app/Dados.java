@@ -38,6 +38,10 @@ public class Dados {
 
     static void salvarWidget(Context c, String json) { prefs(c).edit().putString("widget", json).apply(); }
 
+    /** Dia em que o app foi aberto pela última vez neste celular (para o pet ficar tristinho no widget). */
+    static void marcarAbertura(Context c) { prefs(c).edit().putString("abriu", LocalDate.now().toString()).apply(); }
+    static boolean abriuHoje(Context c) { return LocalDate.now().toString().equals(prefs(c).getString("abriu", "")); }
+
     static JSONObject widget(Context c) {
         try { return new JSONObject(prefs(c).getString("widget", "{}")); } catch (Exception e) { return new JSONObject(); }
     }
@@ -109,6 +113,9 @@ public class Dados {
         JSONArray pr = e.optJSONArray("prioridades");
         if (pr != null) for (int i = 0; i < pr.length(); i++) if (!pr.getJSONObject(i).optBoolean("feito")) pend++;
         w.put("prioridades", pend);
+        JSONObject pet = e.optJSONObject("pet");
+        w.put("pet", pet != null);
+        w.put("nomePet", pet != null ? pet.optString("nome", "") : "");
         return w;
     }
 }

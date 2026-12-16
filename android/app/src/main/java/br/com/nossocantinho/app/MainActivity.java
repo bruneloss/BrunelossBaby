@@ -112,6 +112,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Dados.marcarAbertura(this);
+        Widgets.atualizarTodos(this);
         web.onResume();
     }
 

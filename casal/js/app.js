@@ -23,6 +23,16 @@ const App = (() => {
     const ativo = U.$('#menu a.ativo'); if (ativo) ativo.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     U.$('#quemSou').innerHTML = eu ? `<span class="avatar ${eu.toLowerCase()}">${U.esc(Store.nome(eu)).slice(0, 1).toUpperCase()}</span>` : '👤';
     U.$('#quemSou').title = eu ? `Usando como ${Store.nome(eu)}` : 'Escolher quem está usando';
+    const sl = Moeda.saldo(), bl = U.$('#btnLoja');
+    if (bl) {
+      const antes = +bl.dataset.v;
+      bl.innerHTML = `${Moeda.icone()}<b>${sl}</b>`;
+      if (!isNaN(antes) && bl.dataset.v !== '' && sl > antes) {
+        bl.classList.remove('ganhou'); void bl.offsetWidth; bl.classList.add('ganhou');
+        const f = document.createElement('span'); f.className = 'moeda-voa'; f.textContent = '+' + (sl - antes); bl.appendChild(f); setTimeout(() => f.remove(), 1200);
+      }
+      bl.dataset.v = sl;
+    }
     const [st] = Sync.status();
     U.$('#statusSync').className = 'status-sync ' + st;
     U.$('#statusSync').title = { off: Sync.modo() === 'artifact' ? 'Offline' : 'Só neste aparelho', conectando: 'Conectando…', on: 'Sincronizado', erro: 'Erro na sincronização' }[st];
@@ -228,6 +238,7 @@ const App = (() => {
   }
 
   async function iniciar() {
+    U.$('#btnLoja').onclick = () => Loja.abrir();
     U.$('#config').onclick = config;
     U.$('#quemSou').onclick = config;
     U.$('#statusSync').onclick = config;
