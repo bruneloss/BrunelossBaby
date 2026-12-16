@@ -13,10 +13,18 @@ import android.widget.RemoteViews;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.time.LocalTime;
 
 /** Desenha os dois widgets: pequeno (ofensiva + animação da semana) e médio (+ recado e prioridades). */
 public class Widgets {
-    static final int ANIMACOES = 10, QUADROS = 4;
+    static final int ANIMACOES = 10, QUADROS = 4, PET_TRISTE = 10;
+    static final LocalTime HORA_TRISTE = LocalTime.of(14, 30);
+
+    /** Perto das 15h, se este celular ainda não abriu o app hoje, o pet aparece tristinho. */
+    static boolean petTriste(Context c, JSONObject w) {
+        return w.optBoolean("pet", false) && !Dados.abriuHoje(c) && !LocalTime.now().isBefore(HORA_TRISTE)
+                && Dados.quadro(c, PET_TRISTE, 0).exists();
+    }
     private static final int[] IDS_QUADROS = {R.id.q0, R.id.q1, R.id.q2, R.id.q3};
 
     static void atualizarTodos(Context c) {
@@ -31,8 +39,9 @@ public class Widgets {
         boolean ativo = w.optBoolean("ativoHoje", false);
         RemoteViews v = new RemoteViews(c.getPackageName(), medio ? R.layout.widget_medio : R.layout.widget_pequeno);
 
-        // uma animação diferente a cada semana de ofensiva (10 em rodízio)
-        int anim = (ofensiva / 7) % ANIMACOES;
+        // uma animação diferente a cada semana de ofensiva (10 em rodízio); pet tristinho à tarde
+        boolean triste = petTriste(c, w);
+        int anim = triste ? PET_TRISTE : (ofensiva / 7) % ANIMACOES;
         for (int f = 0; f < QUADROS; f++) {
             Bitmap b = carregar(Dados.quadro(c, anim, f));
             if (b != null) v.setImageViewBitmap(IDS_QUADROS[f], b);
@@ -49,6 +58,11 @@ public class Widgets {
             String autor = w.optString("recadoAutor", "");
             v.setTextViewText(R.id.recado, recado.isEmpty() ? "Nenhum recadinho ainda. Toque para escrever 💌" : "“" + recado + "”");
             v.setTextViewText(R.id.recado_autor, autor.isEmpty() ? "" : "— " + autor);
+            if (triste) {
+                String nome = w.optString("nomePet", "");
+                v.setTextViewText(R.id.recado, "🥺 " + (nome.isEmpty() ? "O pet" : nome) + " está com saudade… vem cuidar de mim!");
+                v.setTextViewText(R.id.recado_autor, "");
+            }
             int p = w.optInt("prioridades", 0);
             v.setTextViewText(R.id.prioridades, p == 0 ? "✅ Nenhuma prioridade pendente" : "🚨 " + p + (p == 1 ? " prioridade pendente" : " prioridades pendentes"));
         }

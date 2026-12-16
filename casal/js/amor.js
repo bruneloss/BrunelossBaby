@@ -4,7 +4,7 @@ const Amor = (() => {
   const MOTIVOS = {
     recado: '💌 Recadinhos', tarefa: '🧹 Tarefas', prioridade: '🚨 Prioridades', beijo: '💋 Beijinhos',
     rega: '🪴 Planta regada', musica: '🎵 Música', indicacao: '🎬 Indicações', conta: '💸 Contas pagas',
-    mercado: '🛒 Mercado', sonho: '🌈 Passos dos sonhos', lazer: '🎡 Rolês feitos',
+    mercado: '🛒 Mercado', sonho: '🌈 Passos dos sonhos', lazer: '🎡 Rolês feitos', pet: '🐾 Cuidar do pet',
   };
   const NIVEIS = ['Paquera', 'Ficando', 'Namorinho', 'Grudinho', 'Casal fofo', 'Parceiros de vida', 'Almas gêmeas', 'Amor lendário'];
   const POR_NIVEL = 150;
@@ -23,6 +23,7 @@ const Amor = (() => {
     const real = d.pts - antes;
     d.motivos[motivo] = Math.max(0, (d.motivos[motivo] || 0) + real);
     s.amor.total = Math.max(0, (s.amor.total || 0) + real);
+    if (typeof Moeda !== 'undefined') Moeda.porAcao(s, pts > 0 ? real : (real || pts), motivo);
     return real;
   }
 

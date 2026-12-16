@@ -25,7 +25,7 @@ Views.relax = (() => {
     const rm = Pixel.escurecer(pr, 0.1);
     R(0, 48, 160, 20, rm); for (let x = 2; x < 160; x += 6) R(x, 49, 1, 19, Pixel.escurecer(rm, 0.06));
     R(0, 47, 160, 1, O); R(0, 68, 160, 1, O);
-    R(0, 69, 160, 31, piso[1]); for (let y = 75; y < 100; y += 6) R(0, y, 160, 1, piso[2]);
+    Pixel.desenharPiso(r, d.piso, 0, 69, 160, 31);
     if (d.tapete !== 'nenhum') {
       const tc = Pixel.cor(d.tapete);
       Pixel.caixa(r, 30, 82, 76, 14, O, tc, 3); R(34, 85, 68, 1, Pixel.clarear(tc, 0.25)); R(34, 92, 68, 1, Pixel.escurecer(tc, 0.2));

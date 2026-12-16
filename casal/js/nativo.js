@@ -24,6 +24,8 @@ const Nativo = (() => {
       recado: ult ? ult.texto : '',
       recadoAutor: ult ? Store.nome(ult.autor) : '',
       prioridades: (e.prioridades || []).filter(p => !p.feito).length,
+      pet: !!e.pet,
+      nomePet: e.pet ? e.pet.nome : '',
     };
   }
 
@@ -73,6 +75,20 @@ const Nativo = (() => {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges">${r.join('')}</svg>`;
   }
 
+  /* Pet tristinho com nuvem de chuva (aparece no widget perto das 15h se ninguém abriu o app) */
+  function cenaPetTriste(c, pet, f) {
+    const r = [], O = '#1E1E1E';
+    r.push(Pixel.rect(0, 0, W, H, Pixel.parede(c.parede)));
+    for (let x = 2; x < W; x += 8) r.push(Pixel.rect(x, 0, 3, 31, Pixel.escurecer(Pixel.parede(c.parede), 0.05)));
+    r.push(Pixel.rect(0, 31, W, 1, O));
+    const piso = []; Pixel.desenharPiso(piso, c.piso || 'mel', 0, 32, W, 8); r.push(piso.join(''));
+    // nuvem
+    r.push(Pixel.grade(['....OOOO.....', '..OOGGGGOOO..', '.OGGGGGGGGGO.', 'OGGGGGGGGGGGO', '.OOOOOOOOOOO.'], { O, G: '#9AA0A6' }, 26, 0));
+    [[28, 0], [32, 2], [36, 1]].forEach(([x, d]) => { const y = 6 + ((f * 2 + d * 3) % 7); r.push(Pixel.rect(x, y, 1, 2, '#3C8DDE')); });
+    r.push(`<g transform="translate(20 ${13 + (f % 2)})">${PetArte.svg(pet, { humor: 'triste' })}</g>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges">${r.join('')}</svg>`;
+  }
+
   function svgParaPng(svg) {
     return new Promise((res, rej) => {
       const img = new Image();
@@ -97,6 +113,8 @@ const Nativo = (() => {
       for (let f = 0; f < 4; f++) fr.push(await svgParaPng(cenaSVG(c, a, f)));
       todas.push(fr);
     }
+    const pet = Store.get().pet;
+    if (pet) { const fr = []; for (let f = 0; f < 4; f++) fr.push(await svgParaPng(cenaPetTriste(c, pet, f))); todas.push(fr); }
     return todas;
   }
 
@@ -113,7 +131,8 @@ const Nativo = (() => {
     const w = JSON.stringify(dadosWidget());
     if (w !== ultimoWidget) { ultimoWidget = w; try { ponte.widget(w); } catch (e) {} }
     const c = Cena.casa();
-    const deco = JSON.stringify([c.A, c.B, c.sofa, c.parede]);
+    const pt = Store.get().pet;
+    const deco = JSON.stringify([c.A, c.B, c.sofa, c.parede, c.piso, pt && [pt.especie, pt.raca, pt.pelagem, pt.acessorio]]);
     if (deco !== ultimaDeco) {
       ultimaDeco = deco;
       quadros().then(q => { try { ponte.quadros(JSON.stringify(q)); } catch (e) {} }).catch(() => {});
@@ -127,5 +146,5 @@ const Nativo = (() => {
     setTimeout(sincronizar, 1500);
   }
 
-  return { iniciar, avisar, noApp, cenaSVG, quadros, notificacoes: () => noApp && ponte.notificacoes && ponte.notificacoes() };
+  return { iniciar, avisar, noApp, cenaSVG, cenaPetTriste, quadros, notificacoes: () => noApp && ponte.notificacoes && ponte.notificacoes() };
 })();

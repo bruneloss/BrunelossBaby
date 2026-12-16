@@ -90,3 +90,10 @@ Depois disso, cada merge na `main` monta o APK, publica o site e atualiza os avi
 
 ### Sons
 Os sons ficam em `android/app/src/main/res/raw/` e são gerados por `android/sons/gerar_sons.py`. Para trocar um som, ajuste o script, rode de novo e mude a `VERSAO` em `Canais.java` (o Android guarda o som no canal).
+
+## Lovecoins, lojinha e pet
+
+- **Lovecoins** (`js/loja.js`, módulo `Moeda`): o casal ganha moedas pela ofensiva (7, 14, 21… dias = +50, +100, +150…), por 7, 14, 21… dias seguidos com todas as tarefas feitas, por contas pagas (+10), rolês, tarefas, recados, cuidados com o pet e no joguinho (até 60 por dia). O saldo fica no botão 🪙 ao lado da bolinha de sincronização.
+- **Lojinha** (`Loja`): estampas de camiseta, penteados, acessórios, cores, sofá/TV/rack novos, papel de parede, pisos, luminárias, plantas, quadros, músicas e itens do pet. O que foi comprado aparece também em 🎨 Decorar (o resto fica com 🔒).
+- **Pet** (`js/petarte.js` desenha, `js/pet.js` cuida): cachorro, gato ou hamster (com gaiola), várias raças e pelagens. Fica entre a planta e o rack; tocando nele abre a tela de cuidados (comer, banho, carinho, visual) e o **Pula-Pet** (`js/pulapet.js`).
+- **Widget**: a partir das 14h30, se o app ainda não foi aberto naquele celular no dia, o widget mostra o pet tristinho com uma nuvem de chuva (precisa do APK novo).

@@ -53,7 +53,8 @@ Views.inicio = (() => {
     <section class="inicio">
       <div class="cena">
         ${cena.svg}
-        <button class="ponto-clique" id="hsPlanta" style="left:1%;top:34%;width:14%;height:35%" aria-label="Regar a planta"></button>
+        <button class="ponto-clique" id="hsPlanta" style="left:1%;top:30%;width:12.5%;height:39%" aria-label="Regar a planta"></button>
+        <button class="ponto-clique" id="hsPet" style="left:13.5%;top:47%;width:12.5%;height:23%" aria-label="${e.pet ? 'Cuidar de ' + U.esc(e.pet.nome) : 'Adotar um pet'}"></button>
         <button class="ponto-clique" id="hsDisco" style="left:77.5%;top:45%;width:12.5%;height:24%" aria-label="Toca-discos"></button>
         <button class="ponto-clique" id="hsAmor" style="left:5%;top:9%;width:13.5%;height:22%" aria-label="Nível de amor"></button>
         <button class="ponto-clique" id="hsA" style="left:36.25%;top:50%;width:10%;height:16%" aria-label="${U.esc(e.casal.A)}"></button>
@@ -76,7 +77,7 @@ Views.inicio = (() => {
           ${faixa ? `<button class="chip-cena ${pendente ? 'pisca-suave' : ''}" id="btnSom">${Musica.atual() ? (Musica.mudo() ? '🔇' : '🎵') : '▶'} ${U.esc(Musica.FAIXAS[faixa]?.nome || '')}${pendente ? ' · toque para ouvir' : ''}</button>` : ''}
         </div>
       </div>
-      <p class="dica-cena">Toque em você para agir, no seu amor para dar um beijinho, na planta para regar e no toca-discos para escolher a música.</p>
+      <p class="dica-cena">Toque em você para agir, no seu amor para dar um beijinho, na planta para regar, no ${e.pet ? U.esc(e.pet.nome) : 'cantinho do pet para adotar um bichinho'} para cuidar e no toca-discos para escolher a música.</p>
       ${resumoHoje()}
     </section>`;
 
@@ -85,6 +86,7 @@ Views.inicio = (() => {
     U.$('#ofensiva', el).onclick = abrirOfensiva;
     U.$('#hsAmor', el).onclick = Amor.abrir;
     U.$('#hsPlanta', el).onclick = regar;
+    U.$('#hsPet', el).onclick = () => Pet.abrir();
     U.$('#hsDisco', el).onclick = abrirDiscos;
     U.$('#btnDecorar', el).onclick = () => Decorar.abrir();
     U.$('#hs' + p, el).onclick = ev => menuAcoes(ev);
@@ -146,6 +148,7 @@ Views.inicio = (() => {
       <button class="btn mini" data-a="beijo">💋 Dar um beijinho</button>
       <button class="btn mini" data-a="regar">🪴 Regar a planta</button>
       <button class="btn mini" data-a="musica">🎵 Escolher música</button>
+      <button class="btn mini" data-a="pet">🐾 ${Store.get().pet ? 'Cuidar de ' + U.esc(Store.get().pet.nome) : 'Adotar um pet'}</button>
       <button class="btn mini" data-a="decorar">🎨 Mudar meu visual</button>`;
     pop.style.left = Math.min(ev.clientX, innerWidth - 200) + 'px';
     pop.style.top = Math.min(ev.clientY + 10, innerHeight - 220) + 'px';
@@ -155,7 +158,7 @@ Views.inicio = (() => {
     setTimeout(() => document.addEventListener('pointerdown', fora), 0);
     U.$$('[data-a]', pop).forEach(b => b.onclick = () => {
       fechar();
-      ({ beijo: beijar, regar, musica: abrirDiscos, decorar: () => Decorar.abrir(eu()) })[b.dataset.a]();
+      ({ beijo: beijar, regar, musica: abrirDiscos, pet: () => Pet.abrir(), decorar: () => Decorar.abrir(eu()) })[b.dataset.a]();
     });
   }
 
@@ -165,12 +168,15 @@ Views.inicio = (() => {
     function desenhar(mm) {
       const c = Cena.casa(), votos = c.votos || {}, atual = c.musica?.faixa;
       const nota = id => { const v = votos[id] || {}; return (v.A || 0) + (v.B || 0); };
-      const lista = Object.entries(Musica.FAIXAS).sort((a, b) => nota(b[0]) - nota(a[0]));
+      const lista = Object.entries(Musica.FAIXAS).sort((a, b) => (Loja.tem('musica', a[0]) ? 0 : 1) - (Loja.tem('musica', b[0]) ? 0 : 1) || nota(b[0]) - nota(a[0]));
       mm.render(`
         <p class="dica">Escolha um disco: seu boneco vai até o toca-discos e a música fica tocando para vocês dois sempre que entrarem.</p>
         <ul class="discos">
           ${lista.map(([id, f]) => {
             const v = votos[id] || {}, meu = v[eu()] || 0;
+            if (!Loja.tem('musica', id)) return `<li class="bloq"><span class="capa" style="background:${f.capa}"><i></i></span>
+              <div class="disco-info"><b>${U.esc(f.nome)}</b><small>${f.estilo} · na lojinha</small></div>
+              <button class="btn mini" data-loja="${id}">🔒 ${Moeda.icone()} ${Loja.item('musica:' + id)?.preco || ''}</button></li>`;
             return `<li class="${id === atual ? 'atual' : ''}">
               <span class="capa" style="background:${f.capa}"><i></i></span>
               <div class="disco-info"><b>${U.esc(f.nome)}</b><small>${f.estilo}${id === atual ? ` · tocando agora` : ''}</small>
@@ -183,6 +189,7 @@ Views.inicio = (() => {
         </ul>
         <label class="volume">🔈 Volume (só neste aparelho)<input type="range" min="0" max="1" step="0.05" value="${Musica.volume()}" id="vol"></label>`);
       U.$('#vol', mm.el).oninput = ev => Musica.setVolume(+ev.target.value);
+      U.$$('[data-loja]', mm.el).forEach(b => b.onclick = () => Loja.oferecer('musica:' + b.dataset.loja, () => desenhar(mm)));
       U.$$('[data-voto]', mm.el).forEach(b => b.onclick = () => {
         const id = b.dataset.voto, v = +b.dataset.v, q = eu();
         Store.atualizar(s => {

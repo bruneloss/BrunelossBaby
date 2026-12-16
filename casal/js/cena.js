@@ -15,13 +15,10 @@ const Cena = (() => {
     // parede listrada (cor escolhida) e piso de madeira
     const pr = Pixel.parede(c.parede);
     R(0, 0, 160, 72, pr);
-    for (let x = 3; x < 160; x += 10) R(x, 0, 4, 68, Pixel.escurecer(pr, 0.05));
-    for (let x = 8; x < 160; x += 20) for (let y = 6; y < 66; y += 14) R(x, y, 1, 1, '#FFFFFF');
+    Itens.papel(r, c.papel || 'listras', pr);
     R(0, 66, 160, 2, '#FFFFFF'); R(0, 68, 160, 1, O);
-    const piso = Pixel.PISOS[c.piso] || Pixel.PISOS.mel;
-    R(0, 69, 160, 31, piso[1]);
-    for (let y = 74; y < 100; y += 6) R(0, y, 160, 1, piso[2]);
-    for (let i = 0; i < 8; i++) R((i * 23 + (i % 2) * 9) % 160, 69 + (i % 5) * 6, 1, 5, piso[2]);
+    Pixel.desenharPiso(r, c.piso || 'mel', 0, 69, 160, 31);
+    Itens.quadro(r, c.quadro, c);
 
     // quadrinho com o coração do nível de amor
     Pixel.caixa(r, 9, 14, 19, 16, O, '#FFFFFF');
@@ -29,25 +26,17 @@ const Cena = (() => {
     r.push(`<g transform="translate(12 16)">${Amor.coracaoSVG(Amor.medidor())}</g>`);
 
     // planta: murcha se ninguém regou hoje
-    const regada = c.planta === U.hoje();
-    if (regada) {
-      R(6, 44, 3, 10, '#2E9E5B'); R(10, 39, 3, 15, '#1F7A43'); R(14, 45, 3, 9, '#2E9E5B');
-      R(4, 42, 4, 3, '#4CC17A'); R(12, 36, 4, 4, '#4CC17A'); R(15, 43, 4, 3, '#4CC17A'); R(13, 35, 2, 1, '#FF8FA3'); R(5, 41, 2, 1, '#FF8FA3');
-    } else {
-      R(6, 48, 3, 6, '#7FA34A'); R(10, 44, 3, 10, '#6B8F3A'); R(14, 49, 3, 5, '#7FA34A');
-      R(3, 49, 4, 2, '#A8C266'); R(12, 42, 4, 3, '#A8C266'); R(16, 50, 4, 2, '#A8C266');
-      r.push('<g class="gota-sede">'); R(3, 36, 2, 1, '#3C8DDE'); R(2, 37, 4, 3, '#3C8DDE'); R(3, 40, 2, 1, '#3C8DDE'); R(3, 37, 1, 1, '#FFFFFF'); r.push('</g>');
-    }
-    r.push('<g id="planta-regada" style="display:none">');
-    R(6, 44, 3, 10, '#2E9E5B'); R(10, 39, 3, 15, '#1F7A43'); R(14, 45, 3, 9, '#2E9E5B');
-    R(4, 42, 4, 3, '#4CC17A'); R(12, 36, 4, 4, '#4CC17A'); R(15, 43, 4, 3, '#4CC17A');
-    r.push('</g>');
+    const regada = c.planta === U.hoje(), tipo = c.plantaTipo || 'folhagem';
+    r.push(`<g id="planta-murcha">${Itens.planta(tipo, !regada)}</g>`);
+    if (!regada) { r.push('<g class="gota-sede">'); R(3, 36, 2, 1, '#3C8DDE'); R(2, 37, 4, 3, '#3C8DDE'); R(3, 40, 2, 1, '#3C8DDE'); R(3, 37, 1, 1, '#FFFFFF'); r.push('</g>'); }
+    r.push(`<g id="planta-regada" style="display:none">${Itens.planta(tipo, false)}</g>`);
     Pixel.caixa(r, 4, 53, 16, 15, O, '#FFD23F'); R(6, 56, 12, 1, '#E5B520');
 
     // luminária
-    r.push('<circle cx="151" cy="32" r="13" fill="#FFD23F" opacity=".22" class="brilho"/>');
-    R(150, 32, 2, 35, O); R(145, 66, 12, 3, O);
-    R(144, 24, 14, 2, O); R(143, 26, 16, 6, O); R(145, 26, 12, 5, '#FFD23F'); R(144, 31, 14, 1, O);
+    Itens.luz(r, c.luz || 'pe');
+
+    // cantinho do pet (entre a planta e o rack)
+    r.push(Pet.desenhoSala());
 
     // rack e TV
     r.push(Pixel.rack(c.rack.estilo, c.rack.cor));
@@ -138,6 +127,7 @@ const Cena = (() => {
       braco.classList.replace('sobe', 'rega');
       await sleep(700);
       document.getElementById('planta-regada')?.style.removeProperty('display');
+      document.getElementById('planta-murcha')?.remove();
       U.$$('.gota-sede').forEach(g => g.remove());
       await sleep(1400);
       braco.classList.replace('rega', 'desce');

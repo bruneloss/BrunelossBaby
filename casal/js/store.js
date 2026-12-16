@@ -50,6 +50,9 @@ const Store = (() => {
     agenda: [],
     indicacoes: [],
     lazer: [],
+    coins: { saldo: 0, hist: [], marcos: {}, jogo: {} },
+    loja: { compras: {} },
+    pet: null,
     amor: { total: 0, dias: {} },
     casa: CASA_PADRAO(),
   });
@@ -60,6 +63,8 @@ const Store = (() => {
     e.tarefas = { ...p.tarefas, ...e.tarefas };
     e.casa = { ...p.casa, ...e.casa };
     e.amor = { ...p.amor, ...e.amor };
+    e.coins = { ...p.coins, ...e.coins };
+    e.loja = { ...p.loja, ...e.loja };
     return e;
   };
   let estado;
@@ -87,6 +92,7 @@ const Store = (() => {
     let novoDia = false;
     const h = U.hoje();
     if (registrar && !estado.diasAtivos.includes(h)) { estado.diasAtivos.push(h); novoDia = true; }
+    try { Moeda.verificar(estado); } catch (e) {}
     estado._atualizado = Date.now();
     salvarLocal();
     Sync.enviar();
@@ -95,6 +101,7 @@ const Store = (() => {
       const n = streak();
       U.toast(`❤️‍🔥 <b>${n} ${n === 1 ? 'dia seguido' : 'dias seguidos'}</b>! Ofensiva do casal mantida 💚`, 'festa');
     }
+    setTimeout(() => { try { Moeda.mostrarFestas(); } catch (e) {} }, novoDia ? 900 : 0);
   }
 
   function substituir(novo, { silencioso = false } = {}) {
@@ -192,7 +199,7 @@ const Sync = (() => {
     const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
   });
   const V = '10.12.2';
-  const CHAVES = ['casal', 'diasAtivos', 'mensagens', 'prioridades', 'tarefas', 'mercado', 'sonhos', 'contas', 'agenda', 'indicacoes', 'amor', 'casa', 'lazer'];
+  const CHAVES = ['casal', 'diasAtivos', 'mensagens', 'prioridades', 'tarefas', 'mercado', 'sonhos', 'contas', 'agenda', 'indicacoes', 'amor', 'casa', 'lazer', 'coins', 'loja', 'pet'];
 
   /* Mantém os documentos pequenos: recados de até 6 meses e tarefas de até 4 meses */
   function podar(e) {

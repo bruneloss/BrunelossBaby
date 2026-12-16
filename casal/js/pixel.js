@@ -13,6 +13,9 @@ const Pixel = (() => {
     verde: ['Verde', '#3DB56A'], amarelo: ['Amarelo', '#F2C230'], vermelho: ['Vermelho', '#E04848'],
     laranja: ['Laranja', '#F08A2E'], rosa: ['Rosa', '#F28DB2'], roxo: ['Roxo', '#8E5CC8'],
     azul: ['Azul', '#3C8DDE'], marrom: ['Marrom', '#8B5A35'], cinza: ['Cinza', '#9AA0A6'], preto: ['Preto', '#2E2E2E'],
+    // cores da lojinha
+    turquesa: ['Turquesa', '#2EC4B6'], vinho: ['Vinho', '#8E2846'], lavanda: ['Lavanda', '#B79CE8'],
+    coral: ['Coral', '#FF7B6B'], dourado: ['Dourado', '#D9A521'], menta: ['Menta', '#7ED9A8'],
   };
   const EXTRAS = { branco: ['Branco', '#F4F4F4'] };
   const cor = k => (CORES[k] || EXTRAS[k] || CORES.verde)[1];
@@ -26,8 +29,9 @@ const Pixel = (() => {
     ruivo: ['Ruivo', '#B5481F', '#D8693A'], caramelo: ['Caramelo', '#9A6233', '#C08552'],
     castanho: ['Castanho', '#4E3322', '#6E4B34'],
   };
-  const PENTEADOS = { curto: 'Curto', cacheado: 'Cacheado', longo: 'Longo', coque: 'Coque' };
-  const ACESSORIOS = { nenhum: 'Nenhum', presilha: 'Presilha', rabico: 'Rabicó', arco: 'Arco', laco: 'Laço', bone: 'Boné', flor: 'Flor' };
+  const PENTEADOS = { curto: 'Curto', cacheado: 'Cacheado', longo: 'Longo', coque: 'Coque', afro: 'Black power', chanel: 'Chanel', chiquinhas: 'Maria-chiquinha', raspado: 'Raspadinho' };
+  const ACESSORIOS = { nenhum: 'Nenhum', presilha: 'Presilha', rabico: 'Rabicó', arco: 'Arco', laco: 'Laço', bone: 'Boné', flor: 'Flor', coroa: 'Coroa', fone: 'Fone de ouvido', gorro: 'Gorro', orelhas: 'Orelhinhas de gato', chapeu: 'Chapéu de palha' };
+  const ESTAMPAS = { lisa: 'Lisa', listras: 'Listrada', bolinhas: 'Bolinhas', xadrez: 'Xadrez', coracao: 'Coração', estrela: 'Estrela', raio: 'Raio' };
 
   /* ---------- desenho ---------- */
   // Grade de caracteres -> retângulos SVG (junta pixels vizinhos da mesma cor)
@@ -132,6 +136,52 @@ const Pixel = (() => {
       '..OOsSSSSSSsOO..',
     ],
   };
+  CABECAS.afro = [
+    '...OOOOOOOOOO...',
+    '.OOHHHhHHHHHHOO.',
+    'OHHhHHHHHHhHHHHO',
+    'OHHHHHhHHHHHHhHO',
+    'OHhHHHHHHhHHHHHO',
+    'OHHHHhHHHHHHhHHO',
+    'OHHHHHHHHHHHHHHO',
+    'OHhHHHHHhHHHHHHO',
+    'OHHHHHHHHHHHHhHO',
+    'OHHHhHHHHHhHHHHO',
+    '.OHHHHHHHHHHHHO.',
+    '..OOsSSSSSSsOO..',
+  ];
+  CABECAS.chanel = [
+    '.....OOOOOO.....',
+    '...OOHHHHHHOO...',
+    '..OHHHhhHHHHHO..',
+    '.OHHHhhHHHHHHHO.',
+    '.OHHHHHHHHHHHHO.',
+    'OHHHHHHHHHHHHHHO',
+    'OHHHHHHHHHHHHHHO',
+    'OHHHHHHHHHHHHHHO',
+    'OHHHHHHHHHHHHHHO',
+    'OhhhhhhhhhhhhhhO',
+    '.OOOOOOOOOOOOOO.',
+    '....OsSSSSsO....',
+  ];
+  CABECAS.chiquinhas = [
+    '.....OOOOOO.....',
+    '...OOHHHHHHOO...',
+    '..OHHHhhHHHHHO..',
+    '.OHHHhhHHHHHHHO.',
+    '.OHHHHHHHHHHHHO.',
+    'OHHHHHHHHHHHHHHO',
+    'OHHHHHHHHHHHHHHO',
+    'XXHHHHHHHHHHHHXX',
+    'XXHHHHHHHHHHHHXX',
+    'OHHHHHHHHHHHHHHO',
+    '.OsHHHHHHHHHHsO.',
+    '..OOsSSSSSSsOO..',
+  ];
+  // raspadinho: o curto com textura de cabelo bem baixinho
+  const xadrezCabelo = l => l.map((linha, y) => [...linha].map((c, x) => (c === 'H' && (x + y) % 2 ? 'h' : c)).join(''));
+  CABECAS.raspado = xadrezCabelo(CABECAS.curto);
+
   // Cabelo que cai pelas costas (linhas a partir da 12)
   const CAIMENTO = {
     longo: [
@@ -148,6 +198,17 @@ const Pixel = (() => {
       '..OHHO....OHHO..',
       '..OOO......OOO..',
     ],
+    afro: [
+      '.OHHO......OHHO.',
+      '..OO........OO..',
+    ],
+    chiquinhas: [
+      'OHHO........OHHO',
+      'OHhO........OhHO',
+      'OHHO........OHHO',
+      'OHhO........OhHO',
+      '.OO..........OO.',
+    ],
   };
   const ENFEITES = {
     presilha: { inicio: 2, l: ['..........OXXO..', '..........OxXO..', '...........OO...'] },
@@ -156,6 +217,11 @@ const Pixel = (() => {
     bone: { inicio: 0, l: ['.....OOOOOO.....', '...OOXXXXXXOO...', '..OXXXXXXXXXXO..', '.OXXXXXxXXXXXXO.', '.OXXXXXXXXXXXXO.', 'OxxxxxxxxxxxxxxO', 'OOOOOOOOOOOOOOOO'] },
     flor: { inicio: 1, l: ['...OXO..........', '..OXYXO.........', '...OXO..........'] },
     rabico: { inicio: 8, l: ['......OXXO......', '......OxxO......', '......OHHO......', '......OHHO......', '......OHhO......', '......OHHO......', '.......OO.......'] },
+    coroa: { inicio: 0, l: ['...OYO.YY.OYO...', '...OYYOYYOYYO...', '...OYRYYYYRYO...', '...OOOOOOOOOO...'] },
+    fone: { inicio: 0, l: ['....OOOOOOOO....', '...OXXXXXXXXO...', '..OXO......OXO..', '..OXO......OXO..', '.OXO........OXO.', 'OXXO........OXXO', 'OXXO........OXXO', 'OXXO........OXXO', '.OO..........OO.'] },
+    gorro: { inicio: 0, l: ['......OWWO......', '....OOOWWOOO....', '...OXXXXXXXXO...', '..OXXxXXxXXxXO..', '.OXXXXXXXXXXXXO.', '.OxxxxxxxxxxxxO.'] },
+    orelhas: { inicio: 0, l: ['..OO........OO..', '..OXO......OXO..', '..OXBO....OBXO..', '...OOOOOOOOOO...'] },
+    chapeu: { inicio: 0, l: ['....OOOOOOOO....', '...OYYYYYYYYO...', '...OXXXXXXXXO...', 'OOOOYYYYYYYYOOOO', 'OYYYYYYYYYYYYYYO', '.OOOOOOOOOOOOOO.'] },
   };
 
   // Cabeça de perfil, virada para a direita (a esquerda é o espelho): cabelo atrás,
@@ -218,8 +284,39 @@ const Pixel = (() => {
       '.....OOsSSOO....',
     ],
   };
+  PERFIL.afro = [
+    '..OOOOOOOO......',
+    '.OHHhHHHHHOO....',
+    'OHHHHHHhHHHHO...',
+    'OHhHHHHHHHHHHO..',
+    'OHHHHhHHHHHSSO..',
+    'OHHHHHHHHSSSSSO.',
+    'OHhHHHsSSSSOSSO.',
+    'OHHHHsssSSSSSSSO',
+    'OHHhHHsSSSBBSSO.',
+    '.OHHHHSSSSSSRO..',
+    '..OOOHSSSSSSO...',
+    '.....OOsSSOO....',
+  ];
+  PERFIL.chanel = [
+    '....OOOOOO......',
+    '..OOHHHHHHOO....',
+    '.OHHHhhHHHHHO...',
+    'OHHHhhHHHHHHHO..',
+    'OHHHHHHHHHHHHO..',
+    'OHHHHHHHHSSSSSO.',
+    'OHHHHHHsSSSOSSO.',
+    'OHHHHHsssSSSSSSO',
+    'OHHHHHHsSSBBSSO.',
+    'OhhhhhhSSSSSRO..',
+    '.OOOOOOSSSSSO...',
+    '.....OOsSSOO....',
+  ];
+  PERFIL.chiquinhas = PERFIL.curto.map((l, y) => (y === 6 || y === 7 ? 'XX' + l.slice(2) : l));
+  PERFIL.raspado = xadrezCabelo(PERFIL.curto);
   const CAIMENTO_PERFIL = {
     longo: ['OHHHHHHO........', 'OHHHHHHO........', '.OHHHHHO........', '.OHHHhHO........', '..OHHHO.........', '...OOO..........'],
+    chiquinhas: ['OHHO', 'OHhO', 'OHHO', 'OHhO', '.OO.'],
   };
   // enfeites que mudam de lugar quando a cabeça vira
   const ENFEITES_PERFIL = {
@@ -227,6 +324,8 @@ const Pixel = (() => {
     bone: { inicio: 0, l: ['....OOOOOO......', '..OOXXXXXXOO....', '.OXXXXXxXXXXO...', 'OXXXXXXXXXXXXOO.', 'OxxxxxxxxxxxxxxO'] },
     flor: { inicio: 2, l: ['.OXO', 'OXYXO', '.OXO'] },
     presilha: { inicio: 2, l: ['....OXXO', '....OxXO', '.....OO.'] },
+    fone: { inicio: 0, l: ['....OOOOOO', '...OXXXXXXO', '...OXO', '...OXO', '..OXXXO', '..OXXXO', '..OXXXO', '...OOO'] },
+    gorro: { inicio: 0, l: ['.....OWWO', '...OOOWWOOO', '..OXXXXXXXXO', '.OXXxXXxXXXXO', 'OXXXXXXXXXXXXO', 'OxxxxxxxxxxxxO'] },
   };
   const espelhar = l => [...l].reverse().join('');
 
@@ -247,6 +346,7 @@ const Pixel = (() => {
     const enf = rosto ? (ENFEITES_PERFIL[p.acessorio] || ENFEITES[p.acessorio]) : ENFEITES[p.acessorio];
     if (enf) linhas = sobrepor(linhas, enf.l, enf.inicio);
     if (POSES[pose]) linhas = sobrepor(linhas, POSES[pose].l, POSES[pose].inicio);
+    if (p.estampa && ESTAMPA[p.estampa]) linhas = estampar(linhas, p.estampa);
     if (rosto === 'esq') linhas = linhas.map(espelhar);
     const roupa = cor(p.roupa), acc = cor(p.corAcessorio);
     const pal = {
@@ -255,9 +355,25 @@ const Pixel = (() => {
       R: '#D9536F',
     };
     pal.B = '#FF9AB0';
+    const claro = hex(roupa).reduce((a, v) => a + v, 0) > 560;
+    pal.E = p.estampa === 'coracao' ? (['rosa', 'vermelho', 'coral'].includes(p.roupa) ? '#FFFFFF' : '#FF5C85')
+      : p.estampa === 'estrela' || p.estampa === 'raio' ? (['amarelo', 'dourado'].includes(p.roupa) ? '#FFFFFF' : '#FFD23F')
+      : claro ? escurecer(roupa, 0.3) : clarear(roupa, 0.6);
     if (p.penteado === 'coque' && !enf) pal.x = escurecer(cab[1], 0.3);
     return { linhas, pal };
   }
+  /* Estampas: trocam os pixels da camiseta (T) por E seguindo um desenho */
+  const DESENHO = (l, y0, x0) => (x, y) => { const r = l[y - y0]; return !!r && r[x - x0] === 'E'; };
+  const ESTAMPA = {
+    listras: (x, y) => y % 2 === 0,
+    bolinhas: (x, y) => y % 2 === 1 && (x + (y % 4 === 1 ? 0 : 2)) % 4 === 1,
+    xadrez: (x, y) => ((x >> 1) + (y >> 1)) % 2 === 0,
+    coracao: DESENHO(['.EE.EE.', 'EEEEEEE', '.EEEEE.', '..EEE..', '...E...'], 15, 4),
+    estrela: DESENHO(['..E..', '.EEE.', 'EEEEE', '.EEE.', '.E.E.'], 15, 5),
+    raio: DESENHO(['...EE', '..EE.', '.EEEE', '..EE.', '.EE..'], 14, 5),
+  };
+  const estampar = (linhas, k) => linhas.map((l, y) => (y < 13 ? l : [...l].map((c, x) => (c === 'T' && ESTAMPA[k](x, y) ? 'E' : c)).join('')));
+
   const desenharPersonagem = (cfg, x = 0, y = 0, rosto = null, pose = null) => { const s = personagem(cfg, rosto, pose); return grade(s.linhas, s.pal, x, y); };
 
   /* Boneco com quadros de animação: parado e dois passos (o CSS alterna quando está andando) */
@@ -289,11 +405,26 @@ const Pixel = (() => {
     menta: ['Menta', '#E5F6EB'], creme: ['Creme', '#FFF4D6'], rosa: ['Rosa', '#FDE4EC'], azul: ['Azul-céu', '#E1EFFB'],
     lilas: ['Lilás', '#EEE6F8'], amarelo: ['Amarelo', '#FFF3BF'], pessego: ['Pêssego', '#FFE3D1'], salvia: ['Sálvia', '#DCE8D2'],
     cinza: ['Cinza', '#E9EAEE'], branco: ['Branco', '#FAFAFA'],
+    // da lojinha
+    verdeagua: ['Verde-água', '#CFF3EC'], terracota: ['Terracota', '#EDBFA6'], noite: ['Azul-noite', '#3B4370'], grafite: ['Grafite', '#5A5F66'],
   };
   const PISOS = {
     claro: ['Madeira clara', '#E9C77A', '#D9B25E'], mel: ['Madeira mel', '#F6D77A', '#E6C155'], escuro: ['Madeira escura', '#A8703F', '#8E5C31'],
     cinza: ['Cimento', '#C9CCD1', '#B3B7BD'], carpete: ['Carpete verde', '#9BD9B0', '#86C79C'],
+    // da lojinha (o 4º valor é o desenho do piso)
+    ladrilho: ['Ladrilho xadrez', '#F4F4F4', '#2E2E2E', 'xadrez'], taco: ['Taco', '#C98D52', '#A86F3A', 'taco'],
+    marmore: ['Mármore', '#F1EFEA', '#C9C4BA', 'marmore'], azulejo: ['Azulejo azul', '#D6EBF9', '#9CC6E8', 'grade'],
   };
+  /* Desenha o piso numa área (sala e escritório usam o mesmo) */
+  function desenharPiso(r, k, x0, y0, w, h) {
+    const p = PISOS[k] || PISOS.mel, est = p[3];
+    r.push(rect(x0, y0, w, h, p[1]));
+    if (est === 'xadrez') { for (let y = 0; y < h; y += 6) for (let x = ((y / 6) % 2) * 6; x < w; x += 12) r.push(rect(x0 + x, y0 + y, Math.min(6, w - x), Math.min(6, h - y), p[2])); }
+    else if (est === 'taco') { for (let y = 0; y < h; y += 4) for (let x = (y / 4 % 2) * 4; x < w; x += 8) r.push(rect(x0 + x, y0 + y, 1, 4, p[2]), rect(x0 + x + 1, y0 + y + 3, 7, 1, p[2])); }
+    else if (est === 'marmore') { for (let i = 0; i < 14; i++) { const x = (i * 37) % w, y = (i * 11) % h; r.push(rect(x0 + x, y0 + y, 3, 1, p[2]), rect(x0 + x + 3, y0 + y + 1, 2, 1, p[2])); } for (let x = 0; x < w; x += 20) r.push(rect(x0 + x, y0, 1, h, clarear(p[2], 0.4))); }
+    else if (est === 'grade') { for (let y = 0; y < h; y += 5) r.push(rect(x0, y0 + y, w, 1, p[2])); for (let x = 0; x < w; x += 5) r.push(rect(x0 + x, y0, 1, h, p[2])); }
+    else { for (let y = 5; y < h; y += 6) r.push(rect(x0, y0 + y, w, 1, p[2])); for (let i = 0; i < Math.round(w / 20); i++) r.push(rect(x0 + (i * 23 + (i % 2) * 9) % w, y0 + (i % 5) * 6, 1, 5, p[2])); }
+  }
   const parede = k => (PAREDES[k] || PAREDES.menta)[1];
 
   /* ---------- caixas ---------- */
@@ -305,11 +436,20 @@ const Pixel = (() => {
   const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 
   /* ---------- sofá (encosto y 66–99) ---------- */
-  const SOFAS = { quadrado: 'Quadrado', arredondado: 'Arredondado', ondulado: 'Ondulado' };
+  const SOFAS = { quadrado: 'Quadrado', arredondado: 'Arredondado', ondulado: 'Ondulado', capitone: 'Capitonê' };
   function sofa(estilo, corK) {
     const r = [], c = cor(corK), cl = clarear(c, 0.25), ce = escurecer(c, 0.2), cb = escurecer(c, 0.12), O = '#1E1E1E';
     r.push(rect(14, 97, 132, 3, 'rgba(0,0,0,.18)'));
     const raio = estilo === 'quadrado' ? 0 : estilo === 'ondulado' ? 2 : 3;
+    if (estilo === 'capitone') {
+      // braços enrolados e encosto com botões em losango
+      [11, 132].forEach(x => { caixa(r, x, 68, 17, 31, O, cb, 5); r.push(rect(x + 3, 70, 11, 3, cl), rect(x + 4, 74, 9, 1, ce)); });
+      caixa(r, 23, 64, 114, 35, O, c, 3);
+      r.push(rect(25, 65, 110, 2, cl));
+      for (let y = 70, i = 0; y < 96; y += 6, i++) for (let x = 30 + (i % 2) * 7; x < 132; x += 14) r.push(rect(x, y, 2, 2, ce), rect(x - 2, y - 2, 1, 1, cb), rect(x + 3, y - 2, 1, 1, cb));
+      r.push(rect(20, 98, 4, 2, O), rect(136, 98, 4, 2, O));
+      return r.join('');
+    }
     caixa(r, 13, 71, 15, 28, O, cb, raio); r.push(rect(15, 73, 11, 2, cl));
     caixa(r, 132, 71, 15, 28, O, cb, raio); r.push(rect(134, 73, 11, 2, cl));
     if (estilo === 'ondulado') {
@@ -328,9 +468,18 @@ const Pixel = (() => {
   }
 
   /* ---------- TV: devolve o desenho e a área da tela ---------- */
-  const TVS = { tubo: 'De tubo', plana: 'Tela plana' };
+  const TVS = { tubo: 'De tubo', plana: 'Tela plana', projetor: 'Projetor' };
   function tv(estilo, corK) {
     const r = [], c = cor(corK), O = '#1E1E1E', ce = escurecer(c, 0.25);
+    if (estilo === 'projetor') {
+      // telão que desce do teto + projetor em cima do rack
+      r.push(rect(33, 3, 94, 4, O), rect(34, 4, 92, 2, c), rect(31, 4, 2, 2, O), rect(127, 4, 2, 2, O));
+      r.push(rect(36, 7, 88, 43, O), rect(37, 7, 86, 42, '#F3F7FF'));
+      r.push(rect(37, 48, 86, 1, '#D5DEEE'), rect(78, 50, 4, 2, O), rect(79, 52, 2, 1, '#FFD23F'));
+      caixa(r, 70, 45, 20, 8, O, c, 1); r.push(rect(72, 46, 16, 1, clarear(c, 0.3)));
+      r.push(rect(78, 47, 4, 4, O), rect(79, 48, 2, 2, '#BFE6FF'), rect(86, 48, 2, 1, '#7CFFB0'));
+      return { svg: r.join(''), tela: { x: 39, y: 9, w: 82, h: 38 } };
+    }
     if (estilo === 'plana') {
       caixa(r, 36, 9, 88, 42, O, O, 1);
       r.push(rect(38, 11, 84, 38, '#0E2A1A'));
@@ -354,9 +503,17 @@ const Pixel = (() => {
   }
 
   /* ---------- rack (y 52–68) ---------- */
-  const RACKS = { madeira: 'Madeira', quadrado: 'Quadrado', redondo: 'Redondo' };
+  const RACKS = { madeira: 'Madeira', quadrado: 'Quadrado', redondo: 'Redondo', vintage: 'Vintage' };
   function rack(estilo, corK) {
     const r = [], c = cor(corK), ce = escurecer(c, 0.22), cl = clarear(c, 0.2), O = '#1E1E1E';
+    if (estilo === 'vintage') {
+      // pés palito inclinados e três gavetas com puxador redondo
+      r.push(rect(45, 63, 2, 3, O), rect(44, 66, 2, 3, O), rect(113, 63, 2, 3, O), rect(114, 66, 2, 3, O));
+      caixa(r, 42, 51, 76, 13, O, c, 2);
+      r.push(rect(44, 52, 72, 2, cl));
+      [[45, 22], [69, 22], [93, 22]].forEach(([x, w]) => { r.push(rect(x, 55, w, 7, O), rect(x + 1, 56, w - 2, 5, ce), rect(x + w / 2 - 1, 57, 2, 2, '#FFD23F')); });
+      return r.join('');
+    }
     if (estilo === 'madeira') {
       caixa(r, 42, 53, 76, 14, O, c, 1);
       for (let y = 56; y < 66; y += 3) r.push(rect(44, y, 72, 1, ce));
@@ -396,7 +553,7 @@ const Pixel = (() => {
 
   return {
     grade, sobrepor, personagem, desenharPersonagem, caixa, rect, sofa, tv, rack, icone,
-    regador, PAREDES, PISOS, parede, atorSVG, bracoRegador,
-    CORES, PELES, CABELOS, PENTEADOS, ACESSORIOS, SOFAS, TVS, RACKS, cor, clarear, escurecer, misturar,
+    regador, PAREDES, PISOS, parede, atorSVG, bracoRegador, desenharPiso, ESTAMPAS,
+    CORES, PELES, CABELOS, PENTEADOS, ACESSORIOS, SOFAS, TVS, RACKS, cor, clarear, escurecer, misturar, hex,
   };
 })();
