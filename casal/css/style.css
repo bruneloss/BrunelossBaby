@@ -877,3 +877,7 @@ html.pt-aberto, html.pt-aberto body { overflow: hidden; }
 .valores-ocultos input[type="number"]:not(.mini):not(:focus) { filter: blur(6px); }
 .pagina-topo:has(> .btn-olho) { flex-wrap: nowrap; }
 .pagina-topo > .btn-olho { margin-left: auto; }
+
+/* nada pode passar da largura da tela (evita arrastar a página para o lado) */
+html { overflow-x: clip; }
+.aviso-copiar .btn { white-space: normal; text-align: left; max-width: 100%; }
