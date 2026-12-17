@@ -3,7 +3,7 @@
 const PulaPet = (() => {
   const LW = 360, LH = 640;           // tamanho lógico da tela do jogo
   const G = 0.36, PULO = -11.2, MOLA = -17.5;
-  let el = null, cv, ctx, raf = 0, estado, sprites = {}, entrada = { dir: 0, alvoX: null, inclina: 0 }, som = true, audio = null;
+  let el = null, cv, ctx, raf = 0, estado, sprites = {}, entrada = { dir: 0, alvoX: null }, som = true, audio = null;
 
   /* ---------- sons (bipes de 8 bits) ---------- */
   function bip(f1, f2, dur = 0.12, tipo = 'square', vol = 0.06) {
@@ -73,10 +73,9 @@ const PulaPet = (() => {
   /* ---------- laço do jogo ---------- */
   function passo() {
     const e = estado, pt = e.pet;
-    // controle: teclado/toque (dir), arrastar (alvoX) ou inclinar o celular
+    // controle só pelo toque: arrastar o dedo (alvoX); setas do teclado no computador
     let alvoVx = entrada.dir * 5.6;
     if (entrada.alvoX !== null) alvoVx = Math.max(-6.5, Math.min(6.5, (entrada.alvoX - (pt.x + pt.w / 2)) * 0.18));
-    else if (Math.abs(entrada.inclina) > 2) alvoVx = Math.max(-6.5, Math.min(6.5, entrada.inclina * 0.32));
     pt.vx += (alvoVx - pt.vx) * 0.25;
     if (Math.abs(pt.vx) > 0.3) pt.olhando = pt.vx > 0 ? 1 : -1;
     pt.x += pt.vx;
@@ -238,7 +237,6 @@ const PulaPet = (() => {
     if (ev.type === 'keydown' && ev.key === 'Escape') fechar();
     if (ev.type === 'keydown' && (ev.key === 'p' || ev.key === ' ')) pausar();
   };
-  const inclinar = ev => { if (ev.gamma != null) entrada.inclina = ev.gamma; };
   function ligarToque() {
     const area = U.$('.pp-area', el);
     const x = ev => { const r = cv.getBoundingClientRect(); return (ev.clientX - r.left) / r.width * LW; };
@@ -265,7 +263,7 @@ const PulaPet = (() => {
           <div><span class="pp-pts">0</span><span class="pp-moedas">${Moeda.icone()}<b>0</b></span></div>
           <div><button class="pp-btn pp-som" aria-label="Som">${som ? '🔊' : '🔈'}</button><button class="pp-btn pp-pausa" aria-label="Pausar">❚❚</button><button class="pp-btn pp-x" aria-label="Sair">✕</button></div>
         </div>
-        <div class="pp-aviso"><b>Pausado</b><small>Arraste o dedo para os lados (ou use as setas / incline o celular)</small></div>
+        <div class="pp-aviso"><b>Pausado</b><small>Arraste o dedo para os lados para guiar o pet</small></div>
         <div class="pp-fim"></div>
         <div class="pp-intro"><b>Pula-Pet</b><small>Arraste o dedo para os lados para guiar ${U.esc(Pet.get().nome)}. Pegue os ${Moeda.icone()} e suba o máximo que der!</small><small>Hoje: ${Moeda.jogoHoje()}/${Moeda.LIMITE_JOGO} lovecoins do jogo</small></div>
       </div>`;
@@ -276,7 +274,6 @@ const PulaPet = (() => {
     U.$('.pp-som', el).onclick = ev => { som = !som; ev.currentTarget.textContent = som ? '🔊' : '🔈'; try { localStorage.setItem('casal.pulapet.som', som ? '1' : '0'); } catch (e) {} };
     ligarToque();
     addEventListener('keydown', tecla); addEventListener('keyup', tecla);
-    addEventListener('deviceorientation', inclinar);
     prepararSprites();
     iniciar();
     setTimeout(() => U.$('.pp-intro', el)?.classList.add('some'), 2600);
@@ -286,8 +283,7 @@ const PulaPet = (() => {
     if (!el) return;
     cancelAnimationFrame(raf);
     removeEventListener('keydown', tecla); removeEventListener('keyup', tecla);
-    removeEventListener('deviceorientation', inclinar);
-    entrada = { dir: 0, alvoX: null, inclina: 0 };
+    entrada = { dir: 0, alvoX: null };
     el.remove(); el = null;
     if (Pet.aberto()) Pet.atualizarTela();
   }

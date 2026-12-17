@@ -61,17 +61,27 @@ const Pet = (() => {
   function gaiolaSVG(p, x, y, esc = 1, hamster = true) {
     const r = [], O = '#1E1E1E', g = p.gaiola || {}, cor = GAIOLA_CORES[g.cor] || GAIOLA_CORES.azul, it = g.itens || {};
     const R = (a, b, w, h, c) => r.push(Pixel.rect(x + a * esc, y + b * esc, w * esc, h * esc, c));
-    // fundo, serragem e bandeja
-    R(1, 4, 20, 13, 'rgba(255,255,255,.35)');
-    R(1, 14, 20, 3, '#F2D19C');
-    if (it.roda) { R(2, 6, 8, 8, O); R(3, 7, 6, 6, '#BFC5CC'); R(4, 8, 4, 4, '#E9EAEE'); R(5, 9, 2, 2, O); R(5, 13, 2, 2, O); }
-    if (it.casinha) { R(13, 9, 7, 6, O); R(14, 10, 5, 5, '#E04848'); R(12, 8, 9, 2, O); R(13, 7, 7, 1, O); R(15, 12, 3, 3, O); }
-    if (it.tubo) { R(1, 2, 3, 2, O); R(4, 1, 10, 3, O); R(5, 2, 8, 1, '#7CFFB0'); }
-    if (it.bebedouro) { R(18, 3, 3, 7, O); R(19, 4, 1, 5, '#7CC4FF'); R(19, 10, 1, 2, O); }
-    if (hamster) r.push(`<g transform="translate(${x + 6 * esc} ${y + 5.2 * esc}) scale(${0.42 * esc})">${PetArte.svg(p, { humor: humor(p) })}</g>`);
-    // grades
-    for (let i = 1; i < 21; i += 2) R(i, 3, 1, 12, cor);
-    R(1, 2, 20, 1, cor); R(2, 1, 18, 1, cor); R(4, 0, 14, 1, cor);
+    const mapa = (x0, y0, linhas, pal) => linhas.forEach((l, j) => [...l].forEach((c, i) => { if (c !== '.') R(x0 + i, y0 + j, 1, 1, c === 'O' ? O : pal[c]); }));
+    // caixa de acrílico transparente: vidro do fundo, serragem
+    R(1, 3, 20, 12, 'rgba(205,235,255,.22)');
+    R(1, 13, 20, 2, '#F2D19C'); R(2, 13, 3, 1, '#E3B878'); R(12, 13, 4, 1, '#E3B878');
+    if (it.roda) {
+      // rodinha vazada: dá para ver através dela
+      mapa(2, 5, ['..OOOO..', '.OGGGGO.', 'OGO..OGO', 'OG....GO', 'OG....GO', 'OGO..OGO', '.OGGGGO.', '..OOOO..'], { G: '#C9CED6' });
+      R(5, 8, 2, 2, '#8A9099');
+    }
+    if (it.casinha) mapa(12, 6, ['...OOO...', '..ORRRO..', '.ORRRRRO.', 'OOOOOOOOO', '.OWWWWWO.', '.OWWOOWO.', '.OWWOOWO.'], { R: '#E04848', W: '#FFE8B0' });
+    if (it.tubo) { R(1, 3, 11, 1, O); R(1, 5, 11, 1, O); R(1, 4, 11, 1, 'rgba(124,255,176,.55)'); R(11, 3, 1, 3, O); }
+    if (it.bebedouro) mapa(18, 3, ['OOO', 'OCO', 'OCO', 'OCO', 'OCO', '.O.', '.O.'], { C: 'rgba(124,196,255,.85)' });
+    if (hamster) r.push(`<g transform="translate(${x + 6 * esc} ${y + 4.6 * esc}) scale(${0.42 * esc})">${PetArte.svg(p, { humor: humor(p) })}</g>`);
+    // vidro da frente (sem grades): leve reflexo e brilhos
+    R(1, 3, 20, 12, 'rgba(220,242,255,.16)');
+    R(3, 4, 1, 4, 'rgba(255,255,255,.75)'); R(4, 4, 1, 2, 'rgba(255,255,255,.75)'); R(5, 4, 1, 1, 'rgba(255,255,255,.6)');
+    R(18, 11, 1, 2, 'rgba(255,255,255,.55)'); R(17, 12, 1, 1, 'rgba(255,255,255,.45)');
+    // quinas do acrílico, tampa colorida e base
+    R(0, 3, 1, 12, 'rgba(30,30,30,.5)'); R(21, 3, 1, 12, 'rgba(30,30,30,.5)');
+    R(1, 3, 1, 12, 'rgba(255,255,255,.45)');
+    R(0, 1, 22, 1, O); R(0, 2, 22, 1, cor); R(1, 2, 20, 1, Pixel.clarear(cor, 0.25)); R(0, 2, 1, 1, O); R(21, 2, 1, 1, O);
     R(0, 15, 22, 3, O); R(1, 16, 20, 1, Pixel.escurecer(cor, 0.2));
     return r.join('');
   }

@@ -63,7 +63,7 @@ Views.contas = (() => {
     <section class="pagina">
       <header class="pagina-topo">
         <div><h1>💸 Contas do mês</h1><p class="sub-titulo">Vencimentos, quem paga e o que já foi pago. Tudo aparece no relatório financeiro e no alerta 🚨.</p></div>
-        <button class="btn primario" id="novaConta">＋ Nova conta</button>
+        <div class="topo-acoes">${U.olho()}<button class="btn primario" id="novaConta">＋ Nova conta</button></div>
       </header>
       <div class="nav-mes">
         <button class="btn-icone" data-mes="-1" aria-label="Mês anterior">‹</button>
@@ -72,11 +72,11 @@ Views.contas = (() => {
         ${mes !== U.mesAtual() ? '<button class="btn mini" data-mes="0">Hoje</button>' : ''}
       </div>
       <div class="tiles">
-        <div class="tile"><small>Total do mês</small><b>${U.money(total)}</b></div>
-        <div class="tile ok"><small>Já pago</small><b>${U.money(pago)}</b></div>
-        <div class="tile aviso"><small>Falta pagar</small><b>${U.money(total - pago)}</b></div>
-        <div class="tile a"><small>${U.esc(e.casal.A)} paga</small><b>${U.money(porPessoa('A'))}</b></div>
-        <div class="tile b"><small>${U.esc(e.casal.B)} paga</small><b>${U.money(porPessoa('B'))}</b></div>
+        <div class="tile"><small>Total do mês</small><b>${U.din(total)}</b></div>
+        <div class="tile ok"><small>Já pago</small><b>${U.din(pago)}</b></div>
+        <div class="tile aviso"><small>Falta pagar</small><b>${U.din(total - pago)}</b></div>
+        <div class="tile a"><small>${U.esc(e.casal.A)} paga</small><b>${U.din(porPessoa('A'))}</b></div>
+        <div class="tile b"><small>${U.esc(e.casal.B)} paga</small><b>${U.din(porPessoa('B'))}</b></div>
       </div>
       ${lista.length ? `<div class="lista-contas">${lista.map(c => `
         <div class="conta ${c.pago ? 'paga' : ''} ${c.situacao.classe}">
@@ -94,6 +94,7 @@ Views.contas = (() => {
         : `<div class="vazio-grande"><span>🧾</span><p>Nenhuma conta neste mês.<br>Cadastre aluguel, luz, internet, cartão…</p></div>`}
     </section>`;
 
+    U.ligarOlho(el);
     U.$$('[data-mes]', el).forEach(b => b.onclick = () => { const n = +b.dataset.mes; mes = n ? U.addMes(mes, n) : U.mesAtual(); App.render(); });
     U.$('#novaConta', el).onclick = () => editar();
     U.$$('[data-editar]', el).forEach(b => b.onclick = () => editar(Store.get().contas.find(c => c.id === b.dataset.editar)));
