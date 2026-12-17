@@ -869,3 +869,11 @@ html.pt-aberto, html.pt-aberto body { overflow: hidden; }
 .pp-grande small { font-size: 1rem; color: var(--preto); }
 .pp-cartao .botoes { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .pet-abana, .pet-zz text, .pet-mosca rect, .lava-bolha, .pisca-luz { animation: none !important; } }
+
+/* ---------- esconder valores (olhinho) ---------- */
+.btn-olho { flex: none; }
+.btn-olho.fechado { opacity: .75; }
+.topo-acoes { display: flex; gap: 8px; align-items: center; }
+.valores-ocultos input[type="number"]:not(.mini):not(:focus) { filter: blur(6px); }
+.pagina-topo:has(> .btn-olho) { flex-wrap: nowrap; }
+.pagina-topo > .btn-olho { margin-left: auto; }

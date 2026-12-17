@@ -97,17 +97,17 @@ Views.financas = (() => {
     const total = { rendas: c.renda, fixas: c.fixas, variaveis: c.varConta + c.varVale, investimentos: c.investido }[sec];
     return `
     <div class="card-fin">
-      <div class="card-fin-topo"><div><h3>${S.titulo}</h3><small>${S.dica}</small></div><b class="total">${U.money(total)}</b></div>
+      <div class="card-fin-topo"><div><h3>${S.titulo}</h3><small>${S.dica}</small></div><b class="total">${U.din(total)}</b></div>
       <div class="rolagem"><table class="tabela editavel">
         <thead><tr>${S.colunas.map(col => `<th>${col.rotulo}</th>`).join('')}<th></th></tr></thead>
         <tbody>
           ${linhas.map(l => `<tr>${S.colunas.map(col => `<td>${celula(sec, l, col)}</td>`).join('')}
             <td><button class="btn-icone" data-tirar="${sec}" data-id="${l.id}" aria-label="Apagar linha">✕</button></td></tr>`).join('')}
           ${extra.map(ct => `<tr class="linha-conta">
-            <td>🔗 ${U.esc(ct.nome)}${ct.responsavel === 'AB' ? ' <small>(metade)</small>' : ''}</td><td>${U.money(ct.valorPessoa)}</td>
+            <td>🔗 ${U.esc(ct.nome)}${ct.responsavel === 'AB' ? ' <small>(metade)</small>' : ''}</td><td>${U.din(ct.valorPessoa)}</td>
             <td><label class="check-grande sozinho"><input type="checkbox" data-pagar-conta="${ct.id}" ${ct.pago ? 'checked' : ''} aria-label="Pago"><span></span></label></td>
             <td>${U.esc(ct.forma || '')}</td><td>${ct.dia}</td><td><a href="#contas" class="btn-icone" title="Ver em Contas">↗</a></td></tr>`).join('')}
-          ${sec === 'investimentos' ? Object.entries(Fin.acumulado(mes, [quem])).map(([k, v]) => `<tr class="linha-total"><td colspan="2">Total acumulado em <b>${U.esc(k)}</b></td><td colspan="2"><b>${U.money(v)}</b></td></tr>`).join('') : ''}
+          ${sec === 'investimentos' ? Object.entries(Fin.acumulado(mes, [quem])).map(([k, v]) => `<tr class="linha-total"><td colspan="2">Total acumulado em <b>${U.esc(k)}</b></td><td colspan="2"><b>${U.din(v)}</b></td></tr>`).join('') : ''}
         </tbody>
       </table></div>
       <button class="btn mini" data-add="${sec}">＋ Adicionar linha</button>
@@ -119,17 +119,17 @@ Views.financas = (() => {
     const vazioMes = !c.d.rendas.length && !c.d.fixas.length && !c.d.variaveis.length && !c.d.investimentos.length;
     return `
       <div class="tiles">
-        <div class="tile ok"><small>Recebido</small><b>${U.money(c.renda)}</b></div>
-        <div class="tile perigo"><small>Gastos</small><b>${U.money(c.gastos)}</b></div>
-        <div class="tile"><small>Investido</small><b>${U.money(c.investido)}</b></div>
-        <div class="tile ${c.saldo < 0 ? 'perigo' : 'a'}"><small>Saldo atual</small><b>${U.money(c.saldo)}</b></div>
+        <div class="tile ok"><small>Recebido</small><b>${U.din(c.renda)}</b></div>
+        <div class="tile perigo"><small>Gastos</small><b>${U.din(c.gastos)}</b></div>
+        <div class="tile"><small>Investido</small><b>${U.din(c.investido)}</b></div>
+        <div class="tile ${c.saldo < 0 ? 'perigo' : 'a'}"><small>Saldo atual</small><b>${U.din(c.saldo)}</b></div>
       </div>
       <div class="resumo-renda">
         <table class="tabela">
           <thead><tr><th>Renda</th><th>Recebido</th><th>Utilizado</th><th>Atual</th></tr></thead>
           <tbody>
-            <tr><td>Conta / dinheiro</td><td>${U.money(c.rendaConta)}</td><td>${U.money(c.utilizadoConta)}</td><td class="${c.saldoConta < 0 ? 'neg' : ''}"><b>${U.money(c.saldoConta)}</b></td></tr>
-            <tr><td>Vale alimentação</td><td>${U.money(c.rendaVale)}</td><td>${U.money(c.varVale)}</td><td class="${c.saldoVale < 0 ? 'neg' : ''}"><b>${U.money(c.saldoVale)}</b></td></tr>
+            <tr><td>Conta / dinheiro</td><td>${U.din(c.rendaConta)}</td><td>${U.din(c.utilizadoConta)}</td><td class="${c.saldoConta < 0 ? 'neg' : ''}"><b>${U.din(c.saldoConta)}</b></td></tr>
+            <tr><td>Vale alimentação</td><td>${U.din(c.rendaVale)}</td><td>${U.din(c.varVale)}</td><td class="${c.saldoVale < 0 ? 'neg' : ''}"><b>${U.din(c.saldoVale)}</b></td></tr>
           </tbody>
         </table>
       </div>
@@ -140,16 +140,16 @@ Views.financas = (() => {
   function casal() {
     const e = Store.get();
     const a = Fin.calc(mes, 'A'), b = Fin.calc(mes, 'B');
-    const linha = (rot, k, cls = '') => `<tr class="${cls}"><td>${rot}</td><td>${U.money(a[k])}</td><td>${U.money(b[k])}</td><td><b>${U.money(a[k] + b[k])}</b></td></tr>`;
+    const linha = (rot, k, cls = '') => `<tr class="${cls}"><td>${rot}</td><td>${U.din(a[k])}</td><td>${U.din(b[k])}</td><td><b>${U.din(a[k] + b[k])}</b></td></tr>`;
     const ano = mes.slice(0, 4);
     const meses = MESES_CURTO.map((_, i) => `${ano}-${pad(i + 1)}`);
     const acum = Fin.acumulado(mes, ['A', 'B']);
     return `
       <div class="tiles">
-        <div class="tile ok"><small>Renda do casal</small><b>${U.money(a.renda + b.renda)}</b></div>
-        <div class="tile perigo"><small>Gastos do casal</small><b>${U.money(a.gastos + b.gastos)}</b></div>
-        <div class="tile"><small>Investido no mês</small><b>${U.money(a.investido + b.investido)}</b></div>
-        <div class="tile ${a.saldo + b.saldo < 0 ? 'perigo' : 'a'}"><small>Saldo do casal</small><b>${U.money(a.saldo + b.saldo)}</b></div>
+        <div class="tile ok"><small>Renda do casal</small><b>${U.din(a.renda + b.renda)}</b></div>
+        <div class="tile perigo"><small>Gastos do casal</small><b>${U.din(a.gastos + b.gastos)}</b></div>
+        <div class="tile"><small>Investido no mês</small><b>${U.din(a.investido + b.investido)}</b></div>
+        <div class="tile ${a.saldo + b.saldo < 0 ? 'perigo' : 'a'}"><small>Saldo do casal</small><b>${U.din(a.saldo + b.saldo)}</b></div>
       </div>
       <div class="grade-fin">
         <div class="card-fin"><div class="card-fin-topo"><h3>👫 Lado a lado — ${U.nomeMes(mes)}</h3></div>
@@ -160,7 +160,7 @@ Views.financas = (() => {
               ${linha('🍎 Variáveis (vale)', 'varVale')}${linha('📈 Investimentos', 'investido')}${linha('✨ Saldo', 'saldo', 'linha-total')}
             </tbody></table></div></div>
         <div class="card-fin"><div class="card-fin-topo"><h3>🐷 Investimentos acumulados</h3><small>Somando os dois até ${U.nomeMes(mes)}</small></div>
-          ${Object.keys(acum).length ? `<table class="tabela"><tbody>${Object.entries(acum).map(([k, v]) => `<tr><td>${U.esc(k)}</td><td><b>${U.money(v)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum investimento registrado ainda.</p>'}
+          ${Object.keys(acum).length ? `<table class="tabela"><tbody>${Object.entries(acum).map(([k, v]) => `<tr><td>${U.esc(k)}</td><td><b>${U.din(v)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="vazio">Nenhum investimento registrado ainda.</p>'}
         </div>
         <div class="card-fin largo"><div class="card-fin-topo"><h3>📅 Resumo de ${ano}</h3><small>Casal somado, mês a mês</small></div>
           <div class="rolagem"><table class="tabela ano">
@@ -170,8 +170,8 @@ Views.financas = (() => {
               const s = x.saldo + y.saldo;
               const temDados = x.renda + y.renda + x.gastos + y.gastos + x.investido + y.investido;
               return `<tr class="${m === mes ? 'atual' : ''}" data-ir-mes="${m}"><td>${MESES[i]}</td>
-                <td>${temDados ? U.money(x.renda + y.renda) : '—'}</td><td>${temDados ? U.money(x.gastos + y.gastos) : '—'}</td>
-                <td>${temDados ? U.money(x.investido + y.investido) : '—'}</td><td class="${s < 0 ? 'neg' : ''}">${temDados ? `<b>${U.money(s)}</b>` : '—'}</td></tr>`;
+                <td>${temDados ? U.din(x.renda + y.renda) : '—'}</td><td>${temDados ? U.din(x.gastos + y.gastos) : '—'}</td>
+                <td>${temDados ? U.din(x.investido + y.investido) : '—'}</td><td class="${s < 0 ? 'neg' : ''}">${temDados ? `<b>${U.din(s)}</b>` : '—'}</td></tr>`;
             }).join('')}</tbody></table></div></div>
       </div>`;
   }
@@ -184,6 +184,7 @@ Views.financas = (() => {
     <section class="pagina">
       <header class="pagina-topo">
         <div><h1>📊 Relatório financeiro</h1><p class="sub-titulo">Ganhos, gastos e investimentos de cada um, mês a mês.</p></div>
+        ${U.olho()}
       </header>
       <div class="abas-mes">
         <button class="btn-icone" data-ano="-1" aria-label="Ano anterior">‹</button><b>${ano}</b><button class="btn-icone" data-ano="1" aria-label="Próximo ano">›</button>
@@ -198,6 +199,7 @@ Views.financas = (() => {
       ${quem === 'casal' ? casal() : pessoa(el)}
     </section>`;
 
+    U.ligarOlho(el);
     U.$$('[data-ym]', el).forEach(b => b.onclick = () => { mes = b.dataset.ym; App.render(); });
     U.$$('[data-ir-mes]', el).forEach(b => b.onclick = () => { mes = b.dataset.irMes; App.render(); });
     U.$$('[data-ano]', el).forEach(b => b.onclick = () => { mes = U.addMes(mes, 12 * +b.dataset.ano); App.render(); });

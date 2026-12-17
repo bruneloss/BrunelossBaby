@@ -20,6 +20,24 @@ const U = {
   dataCurta: s => { const d = U.parse(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; },
   dataLonga: s => { const d = U.parse(s); return `${SEMANA[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`; },
   money: v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+  /* Esconder valores (olhinho nas abas Finanças e Contas) — vale só neste aparelho */
+  ocultos: () => { try { return localStorage.getItem('casal.ocultarValores') === '1'; } catch { return false; } },
+  din: v => U.ocultos() ? 'R$ •••••' : U.money(v),
+  olho: () => {
+    const o = U.ocultos();
+    const svg = o
+      ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+    const t = o ? 'Mostrar valores' : 'Esconder valores';
+    return `<button class="btn-icone btn-olho${o ? ' fechado' : ''}" data-olho title="${t}" aria-label="${t}" aria-pressed="${o}">${svg}</button>`;
+  },
+  ligarOlho: el => {
+    const pag = el.querySelector('.pagina'); if (pag) pag.classList.toggle('valores-ocultos', U.ocultos());
+    U.$$('[data-olho]', el).forEach(b => b.onclick = () => {
+      try { localStorage.setItem('casal.ocultarValores', U.ocultos() ? '0' : '1'); } catch {}
+      App.render();
+    });
+  },
   num: v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; },
   soma: (arr, f = x => x) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0),
   clone: o => JSON.parse(JSON.stringify(o)),
