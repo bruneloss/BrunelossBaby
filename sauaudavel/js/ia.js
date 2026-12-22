@@ -1,7 +1,7 @@
 // Conversa com a IA: lê a foto e propõe o cardápio. As calorias são sempre calculadas pelo app.
-const IA={fn:null,img:false,
+const IA={fn:null,img:false,ajuste:1,
   async iniciar(){
-    if(window.AndroidPonte){try{const c=JSON.parse(window.AndroidPonte.config());if(c.api){this.fn=servidorIA(c);this.img=true}}catch(e){console.warn(e)}return}
+    if(window.AndroidPonte){try{const c=JSON.parse(window.AndroidPonte.config());if(c.api){this.fn=servidorIA(c);this.img=true;this.ajuste=1.15}}catch(e){console.warn(e)}return}
     try{this.fn=await window.claude?.use?.('sample')||null;if(this.fn){const l=await this.fn.limits().catch(()=>null);this.img=!!l?.images}}catch{this.fn=null}},
   erro(e){return {not_granted:'Você não autorizou o uso da IA nesta visita. Recarregue a página para permitir.',sampling_disabled:'A IA não está disponível nesta conta.',rate_limited:'Limite de uso da IA atingido por agora. Tente de novo mais tarde.',session_expired:'Sua sessão expirou. Entre de novo no Claude.',sem_internet:'Sem conexão com a internet. A IA precisa dela; o resto do app funciona sem.',limite_dia:'O limite de análises de hoje acabou. Amanhã ele volta. Enquanto isso, procure os alimentos na tabela.',app_antigo:'Esta versão do app não conversa mais com a IA. Instale a mais nova.',demorou:'A IA demorou demais para responder. Tente de novo.',image_rejected:'Não consegui ler essa foto. Tente outra, em JPG ou PNG.',images_unavailable:'O envio de fotos não está disponível aqui. Use a descrição por texto.',invalid_json:'A resposta veio incompleta. Tente de novo.',refused:'A IA não quis analisar esse conteúdo. Tente outra foto.'}[e?.code]||'A conexão com a IA falhou. Tente de novo.'},
   tabela:()=>lista.map(a=>a.id+'|'+a.nome).join('\n'),
@@ -38,11 +38,12 @@ ${this.tabela()}`;
       return {n:String(i.n||'Alimento').slice(0,60),id,m,forma:cam?'camada':'unidade',pct:num(i.pct,.5,100,10),alt:num(i.alt,.2,12,1.5),dens:num(i.dens,.05,1.6,.8),g:num(i.g,1,2000,80),...(cam&&Number(i.g)>=1?{olho:num(i.g,1,2000,80)}:{}),conf:['alta','media','baixa'].includes(i.conf)?i.conf:'media',ve:String(i.ve||'').slice(0,160)};
     });
     // em pratos pesados em balança, o peso dito pela IA errou bem menos que a conta de área x altura:
+    // (23 pratos, erro médio de 21% contra 54% a 104%; o modelo do APK puxa para baixo, daí o ajuste de 1,15)
     // ele manda, e a geometria fica só para acompanhar a mudança do diâmetro do prato
     const cam=itens.filter(i=>i.forma==='camada'),s=cam.reduce((t,i)=>t+i.pct,0);
     if(s>130)cam.forEach(i=>i.pct*=130/s); // sobreposição existe, mas tem limite
     const cmEst=cm?null:num(r?.cm,12,40,null);
-    cam.forEach(i=>{if(i.olho){i.dens=1;i.dens=i.olho/gramasReais(i,cm||cmEst)}delete i.olho});
+    cam.forEach(i=>{if(i.olho){i.dens=1;i.dens=i.olho*this.ajuste/gramasReais(i,cm||cmEst)}delete i.olho});
     const inv=(Array.isArray(r?.inv)?r.inv:[]).filter(x=>INV[x?.t]).map(x=>({t:x.t,por:String(x.por||'').slice(0,140)}));
     return {nome:String(r?.nome||'Refeição').slice(0,70),itens,invs:inv,obs:String(r?.obs||'').slice(0,240),cmEst};
   },
@@ -89,5 +90,8 @@ function servidorIA({api,chave,aparelho}){
 // Modelos às vezes embrulham o JSON em texto ou em ```: pega do primeiro { ou [ até o fechamento.
 function lerJSON(s){
   s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'');const i=s.search(/[{[]/),f=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));
-  try{if(i<0||f<i)throw 0;return JSON.parse(s.slice(i,f+1))}catch{throw {code:'invalid_json'}}
+  if(i>=0&&f>i){const t=s.slice(i,f+1);
+    // o modelo às vezes fecha a lista de itens com colchetes a mais
+    for(const x of [t,t.replace(/\}[\]}\s]+,\s*"inv"/,'}],"inv"')])try{return JSON.parse(x)}catch{}}
+  throw {code:'invalid_json'}
 }

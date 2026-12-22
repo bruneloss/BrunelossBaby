@@ -53,6 +53,7 @@ function margemDe(i,a){
   if(i.manual!=null)return .06;
   let m={alta:.15,media:.25,baixa:.4}[i.conf]??.3;
   if(i.forma==='camada'){if(!a.cm)m+=.1;if(!a.lateral)m+=.05}
+  if(a.comFoto)m+=.2; // medido em pratos de balança: sem isso a faixa prometia mais do que a foto entrega
   if(!i.id)m+=.05;
   return m;
 }

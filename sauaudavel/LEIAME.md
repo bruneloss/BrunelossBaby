@@ -26,3 +26,9 @@ Fontes: TACO (NEPA/Unicamp) via `marcelosanto/tabela_taco` (MIT); escala de movi
 O workflow `.github/workflows/sauaudavel.yml` publica o servidor, monta e assina o APK, testa a IA com fotos reais e abre o app num emulador. Precisa só do segredo `CLOUDFLARE_API_TOKEN` (Workers, KV e Workers AI).
 
 A assinatura e a chave do app ficam no KV `sauaudavel`. **Se esse KV for apagado, as próximas versões não instalam por cima das antigas.** Limites diários e modelo de IA: `servidor/wrangler.toml`.
+
+## Precisão da foto
+
+`servidor/testes/precisao/` mede a IA do APK em pratos pesados em balança (Nutrition5k, Google, CC BY 4.0). Roda sozinho quando algo nessa pasta muda e gasta cerca de 10 das 90 análises do dia.
+
+Resultado em 23 pratos: erro médio de 21% no peso total e 35% nas calorias; as calorias reais caíram dentro da faixa mostrada em 15 dos 23. O ajuste de 1,15 e a faixa foram calibrados nesses mesmos pratos, que são de refeitório americano: em comida brasileira pode ser diferente.
