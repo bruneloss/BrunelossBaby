@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: bash sauaudavel/servidor/chaves.sh
+      - name: Uso da cota de hoje
+        run: echo "uso hoje $(npx --yes wrangler@4 kv key get "uso_$(date -u +%F)" --namespace-id 81ea2cba2c5d409e95274f2aed3fd35f --remote --text)"
       - run: |
           pip install -q pillow
           python3 - <<'PY'

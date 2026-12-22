@@ -46,9 +46,9 @@ const INV={oleo:{t:'Óleo no preparo',op:OLEO,id:272},molho:{t:'Molho',op:MOLHO,
 function gramasDe(i,cm){
   if(i.manual!=null)return i.manual;
   if(i.forma!=='camada')return Math.round(i.g);
-  const r=(cm||25)/2,v=Math.PI*r*r*(i.pct/100)*i.alt;
-  return Math.max(1,Math.round(v*i.dens));
+  return Math.max(1,Math.round(gramasReais(i,cm)));
 }
+function gramasReais(i,cm){const r=(cm||25)/2;return Math.PI*r*r*(i.pct/100)*i.alt*i.dens}
 function margemDe(i,a){
   if(i.manual!=null)return .06;
   let m={alta:.15,media:.25,baixa:.4}[i.conf]??.3;
