@@ -3,7 +3,7 @@ name: sAUAUdável (Android)
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['sauaudavel/**', '.github/workflows/sauaudavel.yml']
+    paths: ['sauaudavel/**', '!sauaudavel/servidor/testes/precisao/**', '.github/workflows/sauaudavel.yml']
   workflow_dispatch:
 
 permissions:
