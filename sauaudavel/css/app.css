@@ -1,3 +1,5 @@
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(../fontes/figtree.woff2) format('woff2')}
+@font-face{font-family:Gabarito;font-weight:600 800;font-display:swap;src:url(../fontes/gabarito.woff2) format('woff2')}
 :root{color-scheme:light dark;
  --bg:light-dark(#fff,#0F0C15);--sup:light-dark(#F5F2FD,#1B1726);--sup2:light-dark(#E8E0FC,#2A2340);--ink:light-dark(#15111C,#F6F3FC);--ink2:light-dark(#5D5668,#B3ABC2);--linha:light-dark(#E4DEEF,#302A3E);
  --roxo:light-dark(#6B35E8,#9670FF);--campo:light-dark(#6B35E8,#4F22BE);--sobre:light-dark(#fff,#120D1E);--lilas:#D9CCFF;--laranja:light-dark(#B65200,#FFA94D);--verm:light-dark(#C4262E,#FF8086);--fundoAl:light-dark(#FFF0E0,#33220F);
@@ -100,3 +102,19 @@ ol.passos{counter-reset:p;display:grid;gap:12px}ol.passos li{counter-increment:p
 .celu{border-radius:34px;background:#231A3D;padding:26px 16px 20px;display:grid;gap:14px;box-shadow:inset 0 0 0 6px #0C0912;color:#fff}.wid{border-radius:26px;overflow:hidden;display:grid}.wp{width:152px;height:152px;background:#6B35E8;position:relative;padding:14px;align-content:start}.wp .num{font-size:50px}.wp .cao{position:absolute;width:98px;right:-6px;bottom:-26px}.wm{background:#fff;color:#15111C;padding:15px;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center}.wm small{color:#5D5668}.wm .sem i{width:22px;height:22px;background:#E8E0FC;color:transparent}.wm .sem .f i{background:#6B35E8;color:#fff}.wm .sem .g i{box-shadow:inset 0 0 0 2px #6B35E8}.apps{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;gap:10px}.apps i{width:48px;height:48px;border-radius:14px;background:rgb(255 255 255/.13);overflow:hidden}.apps i.nosso{background:#6B35E8}.apps .cao{width:60px;margin:3px 0 0 -5px}
 @media(max-width:350px){.mac{gap:8px}.wm{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* câmera dentro do app */
+#camera{position:absolute;inset:0;z-index:20;background:#0B0810;color:#fff;overflow:hidden;animation:some var(--medio) var(--saida)}
+#camera video,#camera .batida{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camera .mira{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#camera .cimaC,#camera .baixoC{position:absolute;left:0;right:0;display:grid;gap:14px;padding:0 20px;justify-items:center;text-align:center}
+#camera .cimaC{top:calc(14px + env(safe-area-inset-top,0px))}#camera .baixoC{bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+#camera .linC{width:100%;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;justify-items:center}
+#camera .ic{width:52px;height:52px;border-radius:26px;background:rgb(11 8 16/.62)}#camera .ic[aria-pressed=true]{background:#fff;color:#15111C}
+#camera .segC{display:flex;background:rgb(11 8 16/.62);border-radius:24px;padding:4px}#camera .segC button{min-height:44px;padding:0 18px;border-radius:20px;font-weight:600}#camera .segC [aria-pressed=true]{background:#fff;color:#15111C}
+#camera .dicaC{background:rgb(11 8 16/.62);border-radius:18px;padding:8px 14px;font-weight:600}
+#camera .disparo{width:80px;height:80px;border-radius:40px;background:#fff;box-shadow:0 0 0 5px #0B0810,0 0 0 9px #fff;transition:transform var(--rapido) var(--saida)}#camera .disparo:active{transform:scale(.92)}#camera .disparo:disabled{opacity:.4}
+#camera .escolhaC{width:100%;display:grid;gap:10px}#camera .escolhaC .vz{color:#fff;background:rgb(11 8 16/.62)}
+#camera .semC{position:absolute;inset:0;background:#4F22BE;display:grid;place-content:center;justify-items:center;gap:14px;padding:90px 28px 40px;text-align:center}#camera .semC .cao{width:190px}#camera .semC .btn{width:100%}
+#camera :focus-visible{outline-color:#fff}
+.flash{position:absolute;inset:0;background:#fff;animation:flash .35s var(--saida) forwards;pointer-events:none}@keyframes flash{to{opacity:0}}

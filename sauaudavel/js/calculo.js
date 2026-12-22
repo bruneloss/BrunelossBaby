@@ -1,4 +1,4 @@
-// Contas do sAUAUdavel. Nada aqui depende da tela.
+// Contas do sAUAUdável. Nada aqui depende da tela.
 const AL=Object.fromEntries([...TACO,...EXTRA].map(a=>[a[0],{id:a[0],nome:a[1],cat:a[2],kcal:a[3],p:a[4],c:a[5],gor:a[6],fib:a[7],est:a[0]>900}]));
 const lista=Object.values(AL);
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();

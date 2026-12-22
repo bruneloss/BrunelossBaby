@@ -1,0 +1,26 @@
+# Servidor do app Android: IA (foto e cardápio) e entrega do APK. Isolado de outros projetos da conta.
+name = "sauaudavel"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+account_id = "55b9892cfff71d18ba54c2ded7f64666"
+workers_dev = true
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "81ea2cba2c5d409e95274f2aed3fd35f"
+
+[[ratelimits]]
+name = "FREIO"
+namespace_id = "7301"
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
+[vars]
+MODELOS = "@cf/thinkingmachines/inkling-2-small,@cf/google/gemma-4-26b-a4b-it"
+LIMITE_APARELHO = "30"
+LIMITE_TOTAL = "90"

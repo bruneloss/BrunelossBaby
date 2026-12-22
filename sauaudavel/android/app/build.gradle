@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+def env = System.getenv()
+def versao = (env.VERSAO_CODIGO ?: '1') as int
+def texto = { String v -> '"' + (v ?: '') + '"' }
+def web = layout.buildDirectory.dir('web')
+
+// as telas do app são os mesmos arquivos da pasta de cima, embutidos no APK
+tasks.register('copiarWeb', Sync) {
+    from('../..') { include 'index.html', 'css/**', 'js/**', 'fontes/**' }
+    into web
+}
+
+android {
+    namespace 'br.com.sauaudavel.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.com.sauaudavel.app'
+        minSdk 26
+        targetSdk 34
+        versionCode versao
+        versionName "1.0.${versao}"
+        buildConfigField 'String', 'URL_SERVIDOR', texto(env.URL_SERVIDOR)
+        buildConfigField 'String', 'CHAVE_APP', texto(env.CHAVE_APP)
+    }
+
+    buildFeatures { buildConfig true }
+    sourceSets { main { assets.srcDir web } }
+
+    signingConfigs {
+        release {
+            if (env.KEYSTORE_ARQUIVO) {
+                storeFile file(env.KEYSTORE_ARQUIVO)
+                storePassword env.KEYSTORE_SENHA
+                keyAlias 'sauaudavel'
+                keyPassword env.KEYSTORE_SENHA
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig env.KEYSTORE_ARQUIVO ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+preBuild.dependsOn 'copiarWeb'
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

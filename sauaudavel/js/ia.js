@@ -1,7 +1,9 @@
 // Conversa com a IA: lê a foto e propõe o cardápio. As calorias são sempre calculadas pelo app.
 const IA={fn:null,img:false,
-  async iniciar(){try{this.fn=await window.claude?.use?.('sample')||null;if(this.fn){const l=await this.fn.limits().catch(()=>null);this.img=!!l?.images}}catch{this.fn=null}},
-  erro(e){return {not_granted:'Você não autorizou o uso da IA nesta visita. Recarregue a página para permitir.',sampling_disabled:'A IA não está disponível nesta conta.',rate_limited:'Limite de uso da IA atingido por agora. Tente de novo mais tarde.',session_expired:'Sua sessão expirou. Entre de novo no Claude.',image_rejected:'Não consegui ler essa foto. Tente outra, em JPG ou PNG.',images_unavailable:'O envio de fotos não está disponível aqui. Use a descrição por texto.',invalid_json:'A resposta veio incompleta. Tente de novo.',refused:'A IA não quis analisar esse conteúdo. Tente outra foto.'}[e?.code]||'A conexão com a IA falhou. Tente de novo.'},
+  async iniciar(){
+    if(window.AndroidPonte){try{const c=JSON.parse(window.AndroidPonte.config());if(c.api){this.fn=servidorIA(c);this.img=true}}catch(e){console.warn(e)}return}
+    try{this.fn=await window.claude?.use?.('sample')||null;if(this.fn){const l=await this.fn.limits().catch(()=>null);this.img=!!l?.images}}catch{this.fn=null}},
+  erro(e){return {not_granted:'Você não autorizou o uso da IA nesta visita. Recarregue a página para permitir.',sampling_disabled:'A IA não está disponível nesta conta.',rate_limited:'Limite de uso da IA atingido por agora. Tente de novo mais tarde.',session_expired:'Sua sessão expirou. Entre de novo no Claude.',sem_internet:'Sem conexão com a internet. A IA precisa dela; o resto do app funciona sem.',limite_dia:'O limite de análises de hoje acabou. Amanhã ele volta. Enquanto isso, procure os alimentos na tabela.',app_antigo:'Esta versão do app não conversa mais com a IA. Instale a mais nova.',demorou:'A IA demorou demais para responder. Tente de novo.',image_rejected:'Não consegui ler essa foto. Tente outra, em JPG ou PNG.',images_unavailable:'O envio de fotos não está disponível aqui. Use a descrição por texto.',invalid_json:'A resposta veio incompleta. Tente de novo.',refused:'A IA não quis analisar esse conteúdo. Tente outra foto.'}[e?.code]||'A conexão com a IA falhou. Tente de novo.'},
   tabela:()=>lista.map(a=>a.id+'|'+a.nome).join('\n'),
   async prato({fotos,texto,cm,sinal}){
     const temLado=fotos.length>1;
@@ -60,3 +62,26 @@ ${ok.filter(a=>!/, crua?$/.test(a.nome)||a.cat===1||a.cat===2||a.cat===0&&a.id==
     return out.map(d=>ajustarDia(d,meta.kcal));
   }
 };
+
+// No app Android a IA fica num servidor próprio (pasta servidor/). Mesmo formato de uso do Claude: fn.json(pedido,{images,signal}).
+function servidorIA({api,chave,aparelho}){
+  const url64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+  return {async json(pedido,{images=[],signal}={}){
+    if(navigator.onLine===false)throw {code:'sem_internet'};
+    const ctl=new AbortController(),t=setTimeout(()=>{ctl.demorou=true;ctl.abort()},120000),para=()=>ctl.abort();
+    if(signal?.aborted)throw {code:'cancelled'};signal?.addEventListener('abort',para);
+    try{
+      const imagens=await Promise.all(images.map(url64));
+      const r=await fetch(api+'/ia',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-chave':chave,'x-aparelho':aparelho},body:JSON.stringify({pedido,imagens})});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok)throw {code:d?.erro||'falhou'};
+      return lerJSON(d.texto);
+    }catch(e){if(signal?.aborted)throw {code:'cancelled'};if(ctl.demorou)throw {code:'demorou'};throw e?.code&&typeof e.code==='string'?e:{code:'falhou'}}
+    finally{clearTimeout(t);signal?.removeEventListener('abort',para)}
+  }};
+}
+// Modelos às vezes embrulham o JSON em texto ou em ```: pega do primeiro { ou [ até o fechamento.
+function lerJSON(s){
+  s=String(s||'').replace(/<think>[\s\S]*?<\/think>/g,'');const i=s.search(/[{[]/),f=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));
+  try{if(i<0||f<i)throw 0;return JSON.parse(s.slice(i,f+1))}catch{throw {code:'invalid_json'}}
+}

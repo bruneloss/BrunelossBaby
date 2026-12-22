@@ -15,7 +15,10 @@ const Dados={modo:null,docs:{},col:null,fila:{},aoErro:()=>{},
   por(id,v){this.docs[id]=JSON.parse(JSON.stringify(v));this.gravar(id)},
   tirar(id){const v=this.docs[id];delete this.docs[id];this.gravar(id);return v},
   gravar(id){
-    if(this.modo==='local'){try{localStorage.setItem('sauaudavel',JSON.stringify(this.docs))}catch{this.aoErro()}return}
+    if(this.modo==='local'){const salva=()=>localStorage.setItem('sauaudavel',JSON.stringify(this.docs));
+      try{salva()}catch{ // espaço cheio: abre mão das miniaturas mais antigas, nunca dos registros
+        const f=Object.values(this.docs).filter(d=>d?.foto).sort((a,b)=>a.hora-b.hora);f.slice(0,Math.ceil(f.length/2)).forEach(d=>d.foto=null);
+        try{salva()}catch{this.aoErro()}}return}
     const antes=this.fila[id]||Promise.resolve();
     const p=antes.then(()=>{const v=this.docs[id],ref=this.col.doc(id);return v?ref.set(v):ref.delete()}).catch(e=>{console.warn('gravar',id,e);this.aoErro(id)}).finally(()=>{if(this.fila[id]===p)delete this.fila[id]});
     this.fila[id]=p;

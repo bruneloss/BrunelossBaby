@@ -1,10 +1,11 @@
-// Telas do sAUAUdavel. Botões usam data-a="acao" e data-v="valor"; as ações ficam em ACOES.
+// Telas do sAUAUdável. Botões usam data-a="acao" e data-v="valor"; as ações ficam em ACOES.
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0=v=>Math.round(v||0).toLocaleString('pt-BR'),n1=v=>(Math.round((v||0)*10)/10).toLocaleString('pt-BR');
 const ICO={casa:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',grafico:'M4 20V11M10 20V4M16 20v-7M21 20H3',camera:'M3 8h4l2-3h6l2 3h4v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',plano:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',treino:'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',fogo:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 0-6 2-10',pessoa:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6',x:'M6 6l12 12M18 6L6 18',mais:'M12 5v14M5 12h14',menos:'M5 12h14',ok:'M5 12.500l4.500 4.500L19 7.500',alerta:'M12 3l10 18H2zM12 10v5M12 18v.1',atencao:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v5M12 16v.1',volta:'M15 5l-7 7 7 7',vai:'M9 5l7 7-7 7',lixo:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',busca:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5',lapis:'M4 20l1-5L16 4l4 4L9 19z',troca:'M4 8h14l-4-4M20 16H6l4 4',cesta:'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6',play:'M7 4l13 8-13 8z',pausa:'M8 5v14M16 5v14',pula:'M5 5l9 7-9 7zM18 5v14',sol:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',xicara:'M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 5h-2M8 4v1M12 4v1',prato:'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8',maca:'M12 8c-3-3-8-1-8 4 0 4 3 9 6 9 1 0 1-.5 2-.5s1 .5 2 .5c3 0 6-5 6-9 0-5-5-7-8-4M12 8c0-3 1-4 3-5',lua:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10',imagem:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 9v.1',texto:'M4 6h16M4 12h16M4 18h9',tela:'M7 2h10v20H7zM11 19h2'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const icRef={cafe:'xicara',almoco:'prato',lanche:'maca',jantar:'lua'};
+Camera.icone=ic;
 const btn=(a,t,c='',v='',x='')=>`<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}" ${x}>${t}</button>`;
 const icb=(a,i,l,v='')=>`<button class="ic" data-a="${a}" data-v="${esc(v)}" aria-label="${esc(l)}">${ic(i)}</button>`;
 const chip=(a,v,t,on)=>`<button class="chip" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
@@ -34,8 +35,15 @@ function abas(){const L=[['inicio','casa','Início'],['historico','grafico','His
   if(!nav.firstChild)nav.innerHTML='<div id="gota"></div>'+L.map(([k,i,t])=>k==='cam'?`<button class="cam" data-a="capturar" aria-label="Registrar refeição">${ic(i)}</button>`:`<button data-a="tab" data-v="${k}">${ic(i)}${t}</button>`).join('');
   const pos={inicio:0,historico:1,plano:3,treino:4}[U.tab];$('#gota').style.transform=`translateX(${pos*100}%)`;
   nav.querySelectorAll('[data-a=tab]').forEach(b=>b.dataset.v===U.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function mandaWidget(){
+  if(!NATIVO?.widget||!perfil())return;const h=diaDe(),i=indice(),t=somaRef(refsDe(h)),px=proxima();
+  // já manda os próximos dias prontos: o widget vira o dia sozinho mesmo com o app fechado
+  const dias=[0,1,2,3,4,5,6,7].map(k=>{const d=maisDias(h,k),o=ofensiva(i.v,d,i.p),s=semanaDe(d);return {n:o.n,ok:o.hojeOk,sem:[0,1,2,3,4,5,6].map(j=>{const x=maisDias(s,j);return i.v(x)?1:o.folga===x?2:0})}});
+  try{NATIVO.widget(JSON.stringify({data:h,kcal:Math.round(t.kcal),meta:meta().kcal,seguir:px?REFN[px.r].toLowerCase():'',dias}))}catch(e){console.warn(e)}
+}
 function pintar(dir=''){
   if(!perfil())return cadastro();
+  clearTimeout(mandaWidget.t);mandaWidget.t=setTimeout(mandaWidget,250);NATIVO?.acordado?.(!!P);
   $('#cheia').hidden=!P;abas();const v=$('#vista'),y=v.scrollTop;
   v.className=dir;v.innerHTML=({inicio:tInicio,historico:tHistorico,plano:tPlano,treino:tTreino})[U.tab]();v.scrollTop=dir?0:y;
   requestAnimationFrame(()=>v.querySelectorAll('.arco[data-to]').forEach(a=>a.style.strokeDashoffset=a.dataset.to));
@@ -62,7 +70,7 @@ function tInicio(){
   const h=diaDe(),m=meta(),rs=refsDe(h),t=somaRef(rs),hora=new Date().getHours(),s=situacao(t,m,hora,rs.length),o=ofens(),prox=proxima();
   const pl=planejado(h),f=feitoDe(h),risco=hora>=18&&o.n>0&&!o.hojeOk;
   const mac=(k,l)=>`<div><small>${l}</small><br><b class="num">${n0(t[k])}</b> <small>/ ${m[k]} g</small><div class="barra" role="meter" aria-label="${l}" aria-valuemin="0" aria-valuemax="${m[k]}" aria-valuenow="${Math.round(t[k])}"><i style="width:${lim(t[k]/m[k]*100,0,100)}%"></i></div></div>`;
-  return `<section class="hero"><div class="lin"><p class="marca">sAUAUdavel</p><button class="pil" data-a="ofensiva" aria-label="Ofensiva de ${o.n} dias">${ic('fogo')}${o.n}</button>${icb('perfil','pessoa','Perfil e metas')}</div>
+  return `<section class="hero"><div class="lin"><p class="marca">sAUAUdável</p><button class="pil" data-a="ofensiva" aria-label="Ofensiva de ${o.n} dias">${ic('fogo')}${o.n}</button>${icb('perfil','pessoa','Perfil e metas')}</div>
    ${medidor(t,m,s.humor)}<p class="sub">de ${n0(m.kcal)} kcal</p><p class="faixa">${rs.length?`Provavelmente entre ${n0(t.lo)} e ${n0(t.hi)} kcal`:'Nenhuma refeição registrada hoje'}</p></section>
   <section class="sec"><div class="sit ${s.id}" role="${s.id==='passou'||s.id==='pouco'?'alert':'note'}">${ic(s.icone||'sol')}<div><h3>${s.titulo}</h3><p>${s.texto}</p></div></div>
    <div class="mac">${mac('p','Proteína')}${mac('c','Carboidrato')}${mac('gor','Gordura')}</div>
@@ -153,7 +161,7 @@ function marcar(id,forca){const h=diaDe(),d=structuredClone(feitoDe(h)),tem=d.f.
 
 /* cronômetro */
 let som;const bipe=(f=880,t=.12)=>{try{som??=new (window.AudioContext||window.webkitAudioContext)();const o=som.createOscillator(),g=som.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,som.currentTime);g.gain.exponentialRampToValueAtTime(.001,som.currentTime+t);o.connect(g).connect(som.destination);o.start();o.stop(som.currentTime+t)}catch{}};
-function iniciar(l){if(!l.length)return;fechar();bipe(660);P={l,i:0,s:1,fase:'prep',dur:5,resta:5,ini:performance.now(),pausa:false,ult:9};pPintar();$('#cheia').hidden=false}
+function iniciar(l){if(!l.length)return;fechar();bipe(660);NATIVO?.acordado?.(true);P={l,i:0,s:1,fase:'prep',dur:5,resta:5,ini:performance.now(),pausa:false,ult:9};pPintar();$('#cheia').hidden=false}
 function pPintar(){
   const c=$('#cheia');if(P.fase==='fim'){const o=ofens();c.innerHTML=`<div class="capa"><h1>Muito bem!</h1><p>${P.l.length===1?'Exercício concluído.':`${P.l.length} exercícios concluídos.`} ${o.hojeOk?`Ofensiva: ${o.n} ${o.n===1?'dia':'dias'}.`:''}</p>${cao('feliz')}<div class="mesa">${btn('sairPlayer','Voltar ao treino','lg')}</div></div>`;return}
   const e=EXM[P.l[P.i]],prox=EXM[P.l[P.i+1]];
@@ -189,13 +197,17 @@ function fCaptura(){
   <div class="lin quebra" style="gap:4px">${btn('galeria',ic('imagem')+'Escolher da galeria','vz pq','cima')}${btn('pratoEx','Usar prato de exemplo','vz pq')}</div>
   <div><h3 style="margin-bottom:8px">Diâmetro do prato</h3>${chipsPrato()}</div>
   <label class="c">Quer contar algo que a foto não mostra?<textarea id="obsTxt" maxlength="600" placeholder="Ex.: feijão por baixo do arroz, frango frito no azeite. Sem foto, descreva a refeição toda.">${esc(A.texto)}</textarea></label>
-  ${btn('analisar','Analisar com IA','lg','',IA.fn?'':'disabled')}${IA.fn?(IA.img?'':'<p class="peq">Esta tela não consegue enviar fotos. A análise usa só o texto.</p>'):'<p class="peq">A análise por IA só funciona com o app aberto no Claude. Você ainda pode procurar na tabela ou usar o prato de exemplo.</p>'}
-  ${btn('manual',ic('busca')+'Procurar na tabela','sec2 lg')}<p class="peq">A foto é enviada ao Claude só para a análise. No diário fica apenas uma miniatura.</p>`,true,'cap');
+  ${btn('analisar','Analisar com IA','lg','',IA.fn?'':'disabled')}${IA.fn?(IA.img?'':'<p class="peq">Esta tela não consegue enviar fotos. A análise usa só o texto.</p>'):'<p class="peq">A análise por IA não está disponível agora. Você ainda pode procurar na tabela ou usar o prato de exemplo.</p>'}
+  ${btn('manual',ic('busca')+'Procurar na tabela','sec2 lg')}<p class="peq">A foto é enviada ${NATIVO?'à IA na Cloudflare':'ao Claude'} só para a análise. No diário fica apenas uma miniatura.</p>`,true,'cap');
 }
 const chipsPrato=()=>{const p=[[26,'Raso 26 cm'],[22,'Fundo 22 cm'],[19,'Sobremesa 19 cm']],x=perfil().prato;if(x&&!p.some(y=>y[0]===x))p.unshift([x,`O meu, ${x} cm`]);return `<div class="chips">${p.map(([v,t])=>chip('cm',v,t,A.cm===v)).join('')}${chip('cm','','Não sei',!A.cm)}</div>`};
 async function reduzir(b,lado,q){const u=URL.createObjectURL(b);try{const im=new Image();im.src=u;await im.decode();const e=Math.min(1,lado/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*e);c.height=Math.round(im.height*e);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise((ok,no)=>c.toBlob(x=>x?ok({blob:x,url:c.toDataURL('image/jpeg',q)}):no(0),'image/jpeg',q))}finally{URL.revokeObjectURL(u)}}
 let alvoFoto='cima';
-async function recebeFoto(e){const f=e.target.files[0];e.target.value='';if(!f||!A)return;guardaTxt();try{const g=await reduzir(f,1280,.85),m=await reduzir(f,200,.6);A.fotos[alvoFoto]=g.blob;A.prev[alvoFoto]=g.url;if(alvoFoto==='cima')A.mini=m.url;A.erro=''}catch{A.erro='Não consegui abrir essa imagem. Use uma foto em JPG ou PNG.'}fCaptura()}
+async function poeFoto(alvo,f){const g=await reduzir(f,NATIVO?1100:1280,.85),m=await reduzir(f,200,.6);A.fotos[alvo]=g.blob;A.prev[alvo]=g.url;if(alvo==='cima')A.mini=m.url;A.erro=''}
+function abrirCamera(alvo){const eu=A;guardaTxt();Camera.abrir({alvo,temLado:!!A.fotos.lado,
+  aoUsar:async(a,c,segue)=>{if(A!==eu)return;try{await poeFoto(a,await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)))}catch{A.erro='Não consegui guardar essa foto. Tente de novo.'}if(!segue)fCaptura()},
+  aoFechar:()=>{if(A===eu)fCaptura()},sistema:a=>{alvoFoto=a;$('#fotoCam').click()},galeria:a=>{alvoFoto=a;$('#fotoGal').click()}})}
+async function recebeFoto(e){const f=e.target.files[0];e.target.value='';if(!f||!A)return;guardaTxt();try{await poeFoto(alvoFoto,f)}catch{A.erro='Não consegui abrir essa imagem. Use uma foto em JPG ou PNG.'}fCaptura()}
 $('#fotoCam').onchange=$('#fotoGal').onchange=recebeFoto;
 const guardaTxt=()=>{const t=$('#obsTxt');if(t&&A)A.texto=t.value};
 async function analisar(){
@@ -261,7 +273,7 @@ const semDias=o=>{const s=semanaDe(diaDe());return `<div class="sem">${[0,1,2,3,
 function fOfensiva(){
   const o=ofens(),h=diaDe(),m=meta(),t=somaRef(refsDe(h)),r=lim(t.kcal/m.kcal,0,1),px=proxima(),hum=o.hojeOk?'feliz':new Date().getHours()>=18?'preocupado':'atento';
   folha(`${cabFolha('Ofensiva')}<div class="roxo"><div class="lin"><div class="cresce"><p class="num" style="font-size:64px">${o.n}</p><p>${o.n===1?'dia seguido':'dias seguidos'}</p></div><div style="width:120px">${cao(hum,{busto:false})}</div></div>${semDias(o)}<p>${o.hojeOk?'Hoje já contou.':'Para contar hoje: 2 refeições registradas ou o treino do dia.'} ${o.folgaUsada?'A folga desta semana já foi usada.':'Você tem 1 folga nesta semana.'}</p></div>
-  <h2>Widgets</h2><p>Prévia com os seus dados. No celular de verdade eles chegam com o app Android instalado.</p>
+  <h2>Widgets</h2><p>Prévia com os seus dados. ${NATIVO?'Eles se atualizam sozinhos quando você registra algo.':'Eles funcionam de verdade no app Android.'}</p>${NATIVO?`<div class="lin quebra">${btn('fixar','Colocar o pequeno','sec2 pq','p')}${btn('fixar','Colocar o médio','sec2 pq','m')}</div>`:''}
   <div class="celu"><div class="wid wp"><p class="num">${o.n}</p><b>${o.n===1?'dia':'dias'}</b>${cao(hum,{busto:false})}</div>
    <div class="wid wm"><svg viewBox="0 0 90 90" role="img" aria-label="${n0(t.kcal)} de ${n0(m.kcal)} kcal"><circle cx="45" cy="45" r="37" fill="none" stroke="#E8E0FC" stroke-width="10"/><circle cx="45" cy="45" r="37" fill="none" stroke="${t.kcal>m.kcal*1.1?'#B65200':'#6B35E8'}" stroke-width="10" ${r?'stroke-linecap="round"':'stroke-opacity="0"'} stroke-dasharray="${232.5*r} 233" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" font-family="Gabarito" font-weight="700" font-size="17" fill="#15111C">${Math.round(t.kcal/m.kcal*100)}%</text></svg><div style="display:grid;gap:8px"><div><b>${n0(t.kcal)} de ${n0(m.kcal)} kcal</b><br><small>${px?`A seguir: ${REFN[px.r].toLowerCase()}`:`Ofensiva de ${o.n} ${o.n===1?'dia':'dias'}`}</small></div>${semDias(o)}</div></div>
    <div class="apps"><i class="nosso">${cao('feliz',{busto:false,biscoito:false})}</i><i></i><i></i><i></i></div></div>`,true,'of')}
@@ -271,8 +283,8 @@ function fPerfil(){
   <div class="caixa"><h3>De onde vem esse número</h3><p>Em repouso, seu corpo gasta perto de ${n0(m.tmb)} kcal (fórmula de Mifflin-St Jeor). Com a sua rotina, ${n0(m.gasto)} kcal. Objetivo em uso: ${OBJ[m.obj].toLowerCase()}. Proteína a ${n1(m.gkg)} g por quilo.</p><p class="peq">IMC de ${n1(m.imc)}. O treino não aumenta a meta, porque o nível de atividade já entra na conta. Tudo aqui é estimativa e não substitui médico ou nutricionista.</p></div>
   ${btn('editarPerfil',ic('lapis')+'Alterar meus dados e objetivo','lg')}
   <div><h3 style="margin-bottom:8px">Aparência</h3><div class="seg">${[['auto','Automático'],['claro','Claro'],['escuro','Escuro']].map(([k,t])=>`<button data-a="modo" data-v="${k}" aria-pressed="${modo===k}">${t}</button>`).join('')}</div></div>
-  <claude-share></claude-share>
-  <div class="caixa"><h3>Seus dados</h3><p>${Dados.modo==='conta'?'Salvos no seu espaço privado. Outras pessoas que abrirem o app têm o próprio diário.':'Salvos só neste aparelho e navegador.'}</p>${Dados.tipo('').some(d=>d.demo)?btn('tirarExemplo','Remover os dados de exemplo','sec2 pq'):btn('exemplo','Carregar 7 dias de exemplo','sec2 pq')}</div>
+  ${NATIVO?'':'<claude-share></claude-share>'}
+  <div class="caixa"><h3>Seus dados</h3><p>${Dados.modo==='conta'?'Salvos no seu espaço privado. Outras pessoas que abrirem o app têm o próprio diário.':NATIVO?'Salvos só neste celular. Se desinstalar o app, o diário vai junto.':'Salvos só neste aparelho e navegador.'}</p>${Dados.tipo('').some(d=>d.demo)?btn('tirarExemplo','Remover os dados de exemplo','sec2 pq'):btn('exemplo','Carregar 7 dias de exemplo','sec2 pq')}</div>
   <p class="peq">Alimentos: Tabela Brasileira de Composição de Alimentos (TACO), NEPA/Unicamp. Itens com o selo “estimado” não vêm da tabela.</p>`,true,'perfil')}
 const lerModo=()=>{try{return localStorage.getItem('modo')||'auto'}catch{return 'auto'}};
 const usaModo=m=>{m==='auto'?delete document.documentElement.dataset.modo:document.documentElement.dataset.modo=m};usaModo(lerModo());
@@ -282,7 +294,7 @@ const PASSOS=['capa','obj','voce','ativ','saude','comida','fim'];
 function cadastro(){
   U.onb??={i:0,d:{obj:null,ritmo:'leve',sexo:null,ativ:null,cond:[],restr:[],prato:26,nome:'',idade:'',altura:'',peso:'',evita:''}};
   const {i,d}=U.onb,k=PASSOS[i],c=$('#cheia');c.hidden=false;$('#abas').hidden=true;
-  if(k==='capa'){c.innerHTML=`<div class="capa"><h1>sAUAUdavel</h1><p>Fotografe o prato e veja se o dia está no rumo certo.</p>${cao('feliz')}<div class="mesa">${btn('onbVai','Começar','lg')}${Dados.modo==='local'?'<small style="color:#5D5668">Os dados ficam só neste aparelho.</small>':''}</div></div>`;return}
+  if(k==='capa'){c.innerHTML=`<div class="capa"><h1>sAUAUdável</h1><p>Fotografe o prato e veja se o dia está no rumo certo.</p>${cao('feliz')}<div class="mesa">${btn('onbVai','Começar','lg')}${Dados.modo==='local'?'<small style="color:#5D5668">Os dados ficam só neste aparelho.</small>':''}</div></div>`;return}
   const cp=(id,l,at='')=>`<label class="c">${l}<input id="o_${id}" data-o="${id}" value="${esc(d[id])}" ${at}></label>`,op=(ch,v,t,s)=>`<button class="op" data-a="onbOp" data-v="${ch}|${v}" aria-pressed="${d[ch]===v}"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></button>`;
   const T={
    obj:()=>`<h1>Qual é o seu objetivo?</h1>${op('obj','emagrecer','Emagrecer','Perder gordura aos poucos')}${op('obj','manter','Manter o peso','Comer melhor, sem mudar o peso')}${op('obj','massa','Ganhar massa muscular','Mais proteína e um pouco mais de energia')}${op('obj','engordar','Ganhar peso','Subir o peso de forma gradual')}${d.obj&&d.obj!=='manter'?`<h3>Em que ritmo?</h3><div class="chips">${chip('onbOp','ritmo|leve','Leve',d.ritmo==='leve')}${chip('onbOp','ritmo|moderado','Moderado',d.ritmo==='moderado')}</div>`:''}`,
@@ -317,9 +329,10 @@ const mexeG=(k,d)=>{A.nome=$('#nomeRef')?.value??A.nome;const i=A.itens[k];i.man
 const ACOES={
  tab(v){if(v===U.tab)return $('#vista').scrollTo({top:0,behavior:'smooth'});const d=ORD.indexOf(v)>ORD.indexOf(U.tab)?'vai':'vem';U.tab=v;pintar(d)},
  fechar(){A?.ctl?.abort();A=folhaAtual==='cap'||folhaAtual==='busca'?null:A;fechar()},desfazer(){$('#aviso').hidden=true;desfaz?.()},
- capturar(){A=novoA();fCaptura()},ofensiva:fOfensiva,perfil:fPerfil,
+ capturar(){A=novoA();let ja=!!NATIVO;try{ja=ja||!!localStorage.getItem('camera')}catch{}if(ja&&Camera.existe)abrirCamera('cima');else fCaptura()},ofensiva:fOfensiva,perfil:fPerfil,
+ fixar(v){if(!NATIVO.fixar(v))aviso('Segure um espaço vazio da tela inicial, toque em Widgets e procure sAUAUdável.')},
  ref(v){A.nome=$('#nomeRef')?.value??A.nome;guardaTxt();A.ref=v;fCaptura()},cm(v){A.nome=$('#nomeRef')?.value??A.nome;guardaTxt();A.cm=v?Number(v):null;fCaptura()},
- tirar(v){alvoFoto=v;$('#fotoCam').click()},galeria(v){alvoFoto=v;$('#fotoGal').click()},pratoEx(){pratoExemplo()},analisar,pararIA(){A.ctl?.abort();A.et='escolha';fCaptura()},
+ tirar(v){if(Camera.recusada&&!NATIVO){alvoFoto=v;return $('#fotoCam').click()}abrirCamera(v)},galeria(v){alvoFoto=v;$('#fotoGal').click()},pratoEx(){pratoExemplo()},analisar,pararIA(){A.ctl?.abort();A.et='escolha';fCaptura()},
  voltarCap(){Object.assign(A,{et:'escolha',itens:[],inv:{},invs:[],ex:false,comFoto:false});fCaptura()},voltarRes(){A.et=A.itens.length||A.et==='resultado'?'resultado':'escolha';fCaptura()},
  manual(){guardaTxt();A.nome=$('#nomeRef')?.value??A.nome;fBusca('ref')},
  escolheAl(v){const id=Number(v);if(U.dest==='est')return fEst(null,id);A.itens.push({n:nomeCurto(id),id,forma:'unidade',g:100,manual:gUn(id),conf:'alta',ve:''});A.et='resultado';fCaptura()},
@@ -359,19 +372,27 @@ const ACOES={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACOES[b.dataset.a]?.(b.dataset.v)});
 $('#fundo').onclick=()=>ACOES.fechar();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&folhaAtual)ACOES.fechar();if(e.key==='Tab'&&folhaAtual){const f=[...$('#folha').querySelectorAll('button:not(:disabled),input,select,textarea')];if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===$('#folha'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(Camera.aberta)return Camera.fechar();if(folhaAtual)ACOES.fechar()}if(e.key==='Tab'&&folhaAtual&&!Camera.aberta){const f=[...$('#folha').querySelectorAll('button:not(:disabled),input,select,textarea')];if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===$('#folha'))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='busca')resBusca();if(t.dataset.o)U.onb.d[t.dataset.o]=t.value;if(t.id==='obsTxt'&&A)A.texto=t.value;if(t.id==='nomeRef'&&A)A.nome=t.value});
 document.addEventListener('change',e=>{const k=e.target.dataset.g;if(k!=null&&A){const v=numBr(e.target.value);if(v>0)A.itens[k].manual=lim(Math.round(v),1,3000);fResultado()}});
 let saiu=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){saiu=Date.now();return}if(Date.now()-saiu>60000&&!folhaAtual&&!P&&!U.onb){try{await Dados.recarregar()}catch{}if(!folhaAtual&&!P&&!U.onb&&Dados.modo)pintar()}});
 
 /* ---------- partida ---------- */
 async function abrir(){
-  $('#vista').innerHTML=`<div class="carrega"><div class="farejando">${cao('feliz')}</div><p class="marca">sAUAUdavel</p><p id="carregaTxt">Abrindo o seu diário…</p></div>`;
+  $('#vista').innerHTML=`<div class="carrega"><div class="farejando">${cao('feliz')}</div><p class="marca">sAUAUdável</p><p id="carregaTxt">Abrindo o seu diário…</p></div>`;
   const t=setTimeout(()=>{const x=$('#carregaTxt');if(x&&!Dados.modo)x.innerHTML=`Está demorando mais que o normal.<br>${btn('soAqui','Usar só neste aparelho','br')}`},10000);
   try{await Dados.iniciar();if(!$('#vista .carrega')&&!U.onb)return;pintar()}
   catch(e){console.warn(e);if(!Dados.modo)$('#vista').innerHTML=`<div class="carrega">${cao('preocupado')}<p>Não consegui abrir o seu diário. Nada foi perdido.</p>${btn('recarregar','Tentar de novo','br')}</div>`}
   finally{clearTimeout(t)}
 }
+// botão voltar do Android: devolve false quando já está na tela inicial (aí o app fecha)
+window.voltarApp=()=>{
+  if(Camera.aberta){Camera.fechar();return true}
+  if(folhaAtual){ACOES.fechar();return true}
+  if(P){ACOES.sairPlayer();return true}
+  if(U.onb){if(U.onb.i>0){ACOES.onbVolta();return true}return false}
+  if(U.tab!=='inicio'){ACOES.tab('inicio');return true}
+  return false};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({tab:U.tab,onb:U.onb}));
 const partir=d=>{if(d?.tab&&ORD.includes(d.tab))U.tab=d.tab;if(d?.onb)U.onb=d.onb;requestAnimationFrame(quadro);IA.iniciar().then(()=>{if(folhaAtual==='cap'&&A?.et==='escolha'){guardaTxt();fCaptura()}});abrir().then(()=>{if(U.onb&&perfil())cadastro()})};

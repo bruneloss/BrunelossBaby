@@ -1,4 +1,4 @@
-# sAUAUdavel (modelo de teste)
+# sAUAUdável (modelo de teste)
 
 Diário alimentar com foto do prato, cardápio, despensa, treinos em casa e ofensiva. Personagem: Biscoito.
 
