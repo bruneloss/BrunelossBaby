@@ -18,7 +18,8 @@ TAREFA
 4. id = número do alimento mais parecido na TABELA, já no preparo certo (cozido, grelhado, frito). Se nada servir, id = null e preencha m com valores por 100 g.
 5. conf = "alta", "media" ou "baixa". ve = frase curta em português dizendo no que se baseou ou o que atrapalhou (ex.: "monte alto, parte escondida sob a carne").
 6. inv = o que a câmera não enxerga e que é plausível nesta refeição: lista com zero ou mais de "oleo", "molho", "acucar". Não inclua "oleo" se o alimento já está na tabela como frito e é o único preparado com gordura. Para cada um, um motivo curto.
-7. Se não houver comida, devolva itens vazio e explique em obs.${cm||!fotos.length?'':'\n8. cm = diâmetro do prato que você estimou, em centímetros.'}
+7. A borda do prato quase sempre fica vazia: a soma dos pct dos itens no prato costuma ficar entre 35 e 80. Comidas misturadas (mexido, risoto, macarronada) dividem a mesma área; não conte a área inteira para cada uma.
+8. Se não houver comida, devolva itens vazio e explique em obs.${cm||!fotos.length?'':'\n9. cm = diâmetro do prato que você estimou, em centímetros.'}
 
 Responda SÓ com JSON neste formato:
 {"nome":"Arroz, feijão e frango","cm":26,"itens":[{"n":"Arroz branco","id":3,"forma":"camada","pct":25,"alt":2,"dens":0.75,"g":0,"m":null,"conf":"media","ve":"..."},{"n":"Suco","id":null,"forma":"unidade","pct":0,"alt":0,"dens":0,"g":200,"m":{"kcal":45,"p":0.5,"c":10,"gor":0.1},"conf":"baixa","ve":"..."}],"inv":[{"t":"oleo","por":"o frango parece grelhado com gordura"}],"obs":""}
@@ -66,7 +67,7 @@ ${ok.filter(a=>!/, crua?$/.test(a.nome)||a.cat===1||a.cat===2||a.cat===0&&a.id==
 // No app Android a IA fica num servidor próprio (pasta servidor/). Mesmo formato de uso do Claude: fn.json(pedido,{images,signal}).
 function servidorIA({api,chave,aparelho}){
   const url64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-  return {async json(pedido,{images=[],signal}={}){
+  return {async json(pedido,{images=[],signal}={},de2=false){
     if(navigator.onLine===false)throw {code:'sem_internet'};
     const ctl=new AbortController(),t=setTimeout(()=>{ctl.demorou=true;ctl.abort()},120000),para=()=>ctl.abort();
     if(signal?.aborted)throw {code:'cancelled'};signal?.addEventListener('abort',para);
@@ -75,7 +76,7 @@ function servidorIA({api,chave,aparelho}){
       const r=await fetch(api+'/ia',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-chave':chave,'x-aparelho':aparelho},body:JSON.stringify({pedido,imagens})});
       const d=await r.json().catch(()=>null);
       if(!r.ok)throw {code:d?.erro||'falhou'};
-      return lerJSON(d.texto);
+      try{return lerJSON(d.texto)}catch(e){if(de2)throw e;return await this.json(pedido,{images,signal},true)} // resposta torta: tenta mais uma vez
     }catch(e){if(signal?.aborted)throw {code:'cancelled'};if(ctl.demorou)throw {code:'demorou'};throw e?.code&&typeof e.code==='string'?e:{code:'falhou'}}
     finally{clearTimeout(t);signal?.removeEventListener('abort',para)}
   }};

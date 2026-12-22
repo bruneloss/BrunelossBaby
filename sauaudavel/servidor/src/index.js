@@ -39,13 +39,13 @@ async function ia(req,env){
   if(nA>=Number(env.LIMITE_APARELHO)||nT>=Number(env.LIMITE_TOTAL))return resp({erro:'limite_dia'},429);
   await Promise.all([env.KV.put(kA,String(nA+1),{expirationTtl:172800}),env.KV.put(kT,String(nT+1),{expirationTtl:172800})]);
 
-  const todos=env.MODELOS.split(','),modelos=todos.includes(b.modelo)?[b.modelo]:todos;
+  const modelos=(env.MODELOS+','+env.MODELOS_TESTE).split(',').includes(b.modelo)?[b.modelo]:env.MODELOS.split(',');
   const content=[...imgs.map(url=>({type:'image_url',image_url:{url}})),{type:'text',text:b.pedido}];
   let ultimo='';
   for(const modelo of modelos){
     try{
       const r=await env.AI.run(modelo,{messages:[{role:'user',content}],max_completion_tokens:9000,temperature:.2,
-        ...(modelo.includes('gemma')?{chat_template_kwargs:{enable_thinking:false}}:{reasoning_effort:'low'})});
+        ...(/gemma|qwen/.test(modelo)?{chat_template_kwargs:{enable_thinking:b.pensar===true}}:{})});
       const texto=r?.choices?.[0]?.message?.content??r?.response;
       if(texto)return resp({texto:typeof texto==='string'?texto:JSON.stringify(texto),modelo,uso:r.usage});
       ultimo='resposta vazia';

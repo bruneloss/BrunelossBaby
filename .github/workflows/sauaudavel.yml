@@ -39,16 +39,17 @@ jobs:
         run: |
           APK=sauaudavel/android/app/build/outputs/apk/release/app-release.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK" | grep -v MD5; ls -la "$APK"
-      # o repositório é público e o APK leva a chave do servidor: o anexo vai cifrado
-      - name: Cifrar o APK
-        run: openssl cms -encrypt -binary -aes256 -outform DER -in sauaudavel/android/app/build/outputs/apk/release/app-release.apk -out "$RUNNER_TEMP/apk.cms" sauaudavel/servidor/entrega.pem
-      - uses: actions/upload-artifact@v4
-        with: { name: apk-cifrado, path: '${{ runner.temp }}/apk.cms', retention-days: 5 }
+      # o repositório é público e o APK leva a chave do servidor: ele só sai daqui cifrado
+      - name: Entregar cifrado pelo log
+        run: |
+          openssl cms -encrypt -binary -aes256 -outform DER -in sauaudavel/android/app/build/outputs/apk/release/app-release.apk -out "$RUNNER_TEMP/apk.cms" sauaudavel/servidor/entrega.pem
+          echo INICIO-APK; base64 -w 4000 "$RUNNER_TEMP/apk.cms"; echo FIM-APK
       - name: Testar a IA com fotos reais
+        env: { COMPARAR: "1" }
         run: mkdir -p fotos && SAIDA=fotos node sauaudavel/servidor/testes/ia.mjs
-      - uses: actions/upload-artifact@v4
+      - name: Fotos usadas no teste
         if: always()
-        with: { name: fotos-teste, path: fotos, retention-days: 5 }
+        run: pip install -q pillow && python3 sauaudavel/servidor/testes/montagem.py fotos 480 FOTOS
       - name: Entregar no servidor
         run: bash sauaudavel/servidor/entregar.sh
 
@@ -76,8 +77,9 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
+            npm install --silent --no-save --prefix sauaudavel/android/testes ws
             adb install sauaudavel/android/app/build/outputs/apk/debug/app-debug.apk
             node sauaudavel/android/testes/aparelho.mjs
-      - uses: actions/upload-artifact@v4
+      - name: Telas do aparelho
         if: always()
-        with: { name: telas, path: telas, retention-days: 5 }
+        run: pip install -q pillow && python3 sauaudavel/servidor/testes/montagem.py telas 330 TELAS
