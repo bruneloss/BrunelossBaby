@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>sAUAUdavel</title>
+<meta name="claude:search" content="Aplicativo de celular em português para acompanhar a alimentação: a pessoa fotografa o prato, confere as gramas e vê calorias e macronutrientes com faixa de incerteza. Tem medidor diário, histórico, despensa, cardápio semanal, lista de compras, treinos em casa com cronômetro e ofensiva. Visual roxo, branco e preto com um cachorro ilustrado chamado Biscoito. Também: contador de calorias, diário alimentar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <main id="vista" aria-live="off"><div class="carrega"><p class="marca">sAUAUdavel</p><p id="carregaTxt">Abrindo o seu diário…</p></div></main>
+  <nav id="abas" hidden aria-label="Seções do aplicativo"></nav>
+  <div id="fundo" hidden></div>
+  <section id="folha" role="dialog" aria-modal="true" hidden></section>
+  <section id="cheia" hidden></section>
+  <div id="aviso" role="status" hidden></div>
+</div>
+<input id="fotoCam" type="file" accept="image/*" capture="environment" hidden>
+<input id="fotoGal" type="file" accept="image/*" hidden>
+<script src="js/taco.js"></script>
+<script src="js/calculo.js"></script>
+<script src="js/cao.js"></script>
+<script src="js/exercicios.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
