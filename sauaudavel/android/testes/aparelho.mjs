@@ -5,12 +5,12 @@ const adb=(...a)=>x('adb',a,{encoding:'utf8',maxBuffer:5e7}),zz=ms=>new Promise(
 fs.mkdirSync('telas',{recursive:true});let falhas=0;const ok=(c,t)=>{console.log(c?'✔':'✘',t);if(!c)falhas++};
 const foto=n=>fs.writeFileSync(`telas/${n}.png`,x('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}));
 const toca=t=>{adb('shell','uiautomator','dump','/sdcard/u.xml');const s=adb('shell','cat','/sdcard/u.xml');for(const n of s.match(/<node [^>]*>/g)||[]){if(t.test((n.match(/ text="([^"]*)"/)||[])[1]||'')){const [a,b,c,d]=n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);adb('shell','input','tap',String((a+c)/2|0),String((b+d)/2|0));return true}}return false};
-let ws,id=0;const espera=new Map();
+let ws,id=0,porta=9221;const espera=new Map();
 async function ligar(){
   let pid='';for(let i=0;i<30&&!pid;i++){try{pid=adb('shell','pidof',PK).trim()}catch{}await zz(1000)}
-  adb('forward','tcp:9222','localabstract:webview_devtools_remote_'+pid);let alvo;
-  for(let i=0;i<40&&!alvo;i++){try{alvo=(await (await fetch('http://127.0.0.1:9222/json/list')).json()).find(p=>p.url.includes('/assets/index.html'))}catch{}await zz(1000)}
-  if(!alvo)throw Error('a página do app não abriu');
+  porta++;adb('forward','tcp:'+porta,'localabstract:webview_devtools_remote_'+pid);let alvo;
+  for(let i=0;i<40&&!alvo;i++){try{alvo=(await (await fetch('http://127.0.0.1:'+porta+'/json/list')).json()).find(p=>p.url.includes('/assets/index.html'))}catch{}await zz(1000)}
+  if(!alvo){try{foto('erro');console.log('pid',pid,adb('shell','cat','/proc/net/unix').split('\n').filter(l=>/devtools/.test(l)).join('|'));console.log(await (await fetch('http://127.0.0.1:'+porta+'/json/list')).text())}catch(e){console.log(String(e.cause||e))}console.log(adb('logcat','-d','-t','400').split('\n').filter(l=>/AndroidRuntime|sauaudavel|chromium/i.test(l)).slice(-40).join('\n'));throw Error('a página do app não abriu')}
   ws=new WebSocket(alvo.webSocketDebuggerUrl,{perMessageDeflate:false});await new Promise((a,b)=>{ws.onopen=a;ws.onerror=b});
   ws.onclose=e=>console.log('(depurador desligou)',e.code);
   ws.onmessage=m=>{const d=JSON.parse(m.data);espera.get(d.id)?.(d);if(d.method==='Runtime.exceptionThrown'){ok(false,'erro de JavaScript: '+JSON.stringify(d.params.exceptionDetails).slice(0,500))}};

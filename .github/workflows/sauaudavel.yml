@@ -45,7 +45,6 @@ jobs:
           openssl cms -encrypt -binary -aes256 -outform DER -in sauaudavel/android/app/build/outputs/apk/release/app-release.apk -out "$RUNNER_TEMP/apk.cms" sauaudavel/servidor/entrega.pem
           echo INICIO-APK; base64 -w 4000 "$RUNNER_TEMP/apk.cms"; echo FIM-APK
       - name: Testar a IA com fotos reais
-        env: { COMPARAR: "1" }
         run: mkdir -p fotos && SAIDA=fotos node sauaudavel/servidor/testes/ia.mjs
       - name: Fotos usadas no teste
         if: always()

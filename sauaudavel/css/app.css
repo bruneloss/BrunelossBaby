@@ -1,11 +1,13 @@
 @font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(../fontes/figtree.woff2) format('woff2')}
 @font-face{font-family:Gabarito;font-weight:600 800;font-display:swap;src:url(../fontes/gabarito.woff2) format('woff2')}
-:root{color-scheme:light dark;
- --bg:light-dark(#fff,#0F0C15);--sup:light-dark(#F5F2FD,#1B1726);--sup2:light-dark(#E8E0FC,#2A2340);--ink:light-dark(#15111C,#F6F3FC);--ink2:light-dark(#5D5668,#B3ABC2);--linha:light-dark(#E4DEEF,#302A3E);
- --roxo:light-dark(#6B35E8,#9670FF);--campo:light-dark(#6B35E8,#4F22BE);--sobre:light-dark(#fff,#120D1E);--lilas:#D9CCFF;--laranja:light-dark(#B65200,#FFA94D);--verm:light-dark(#C4262E,#FF8086);--fundoAl:light-dark(#FFF0E0,#33220F);
+:root{color-scheme:light;
+ --bg:#fff;--sup:#F5F2FD;--sup2:#E8E0FC;--ink:#15111C;--ink2:#5D5668;--linha:#E4DEEF;--roxo:#6B35E8;--campo:#6B35E8;--sobre:#fff;--laranja:#B65200;--verm:#C4262E;--fundoAl:#FFF0E0;--vidro:rgb(255 255 255/.72);--brilho:#fff;--fio:rgb(21 17 28/.06);--inv:#15111C;--inv2:#fff;--inv3:#CDBBFF;
+ --lilas:#D9CCFF;
  /* movimento: escala do transitions.dev */
  --rapido:250ms;--medio:350ms;--lento:400ms;--saida:cubic-bezier(.22,1,.36,1);--mola:cubic-bezier(.34,1.36,.64,1)}
-:root[data-theme=light],:root[data-modo=claro]{color-scheme:light}:root[data-theme=dark],:root[data-modo=escuro]{color-scheme:dark}:root[data-modo=claro][data-theme]{color-scheme:light}
+/* sem light-dark(): celulares com WebView antigo não conhecem essa função */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-modo=claro]){color-scheme:dark;--bg:#0F0C15;--sup:#1B1726;--sup2:#2A2340;--ink:#F6F3FC;--ink2:#B3ABC2;--linha:#302A3E;--roxo:#9670FF;--campo:#4F22BE;--sobre:#120D1E;--laranja:#FFA94D;--verm:#FF8086;--fundoAl:#33220F;--vidro:rgb(34 28 48/.7);--brilho:rgb(255 255 255/.16);--fio:rgb(255 255 255/.08);--inv:#F6F3FC;--inv2:#15111C;--inv3:#6B35E8}}
+:root[data-theme=dark]:not([data-modo=claro]),:root[data-modo=escuro]{color-scheme:dark;--bg:#0F0C15;--sup:#1B1726;--sup2:#2A2340;--ink:#F6F3FC;--ink2:#B3ABC2;--linha:#302A3E;--roxo:#9670FF;--campo:#4F22BE;--sobre:#120D1E;--laranja:#FFA94D;--verm:#FF8086;--fundoAl:#33220F;--vidro:rgb(34 28 48/.7);--brilho:rgb(255 255 255/.16);--fio:rgb(255 255 255/.08);--inv:#F6F3FC;--inv2:#15111C;--inv3:#6B35E8}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--sup2);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -46,7 +48,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* barra de vidro, inspirada no Glisse */
 #abas{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:70px;border-radius:35px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 5px;z-index:5;
- background:light-dark(rgb(255 255 255/.72),rgb(34 28 48/.7));-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 8px 30px rgb(21 17 28/.18),inset 0 1px 0 light-dark(#fff,rgb(255 255 255/.16)),inset 0 0 0 1px light-dark(rgb(21 17 28/.06),rgb(255 255 255/.08))}
+ background:var(--vidro);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 8px 30px rgb(21 17 28/.18),inset 0 1px 0 var(--brilho),inset 0 0 0 1px var(--fio)}
 #abas button{position:relative;height:60px;display:grid;place-content:center;justify-items:center;font-size:13px;font-weight:600;color:var(--ink2);gap:1px;transition:color var(--rapido)}#abas [aria-current]{color:var(--roxo)}
 #abas .cam{width:58px;height:58px;margin:auto;border-radius:29px;background:var(--roxo);color:var(--sobre)!important;transition:transform var(--medio) var(--mola)}#abas .cam:active{transform:scale(.9)}#abas .cam svg{width:27px;height:27px}
 #gota{position:absolute;top:6px;left:5px;height:58px;width:calc((100% - 10px)/5);border-radius:29px;background:var(--sup2);transition:transform var(--medio) var(--saida);z-index:-1}
@@ -56,7 +58,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #folha{position:absolute;left:0;right:0;bottom:0;max-height:94%;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:30px 30px 0 0;z-index:11;padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:18px;align-content:start;grid-auto-rows:max-content;animation:sobe var(--lento) var(--saida)}
 #folha.alta{height:94%}#folha.sai{animation:desce var(--medio) var(--saida) forwards}#fundo.sai{animation:some var(--rapido) reverse forwards}
 #cheia{position:absolute;inset:0;z-index:15;background:var(--bg);overflow-y:auto;animation:entra var(--medio) var(--saida)}
-#aviso{position:absolute;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:30;background:light-dark(#15111C,#F6F3FC);color:light-dark(#fff,#15111C);border-radius:20px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;min-height:54px;animation:toast var(--medio) var(--saida)}#aviso button{font-weight:700;min-height:44px;padding:0 12px;color:light-dark(#CDBBFF,#6B35E8)}
+#aviso{position:absolute;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--inv);color:var(--inv2);border-radius:20px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;min-height:54px;animation:toast var(--medio) var(--saida)}#aviso button{font-weight:700;min-height:44px;padding:0 12px;color:var(--inv3)}
 @keyframes sobe{from{transform:translateY(100px);opacity:0;filter:blur(2px)}}@keyframes desce{to{transform:translateY(100px);opacity:0}}@keyframes some{from{opacity:0}}@keyframes toast{from{transform:translateY(16px) scale(.97);opacity:0}}
 @keyframes entra{from{transform:translateX(16px);opacity:0;filter:blur(3px)}}@keyframes entraE{from{transform:translateX(-16px);opacity:0;filter:blur(3px)}}
 .vai>*{animation:entra var(--medio) var(--saida) backwards}.vem>*{animation:entraE var(--medio) var(--saida) backwards}.vai>:nth-child(2),.vem>:nth-child(2){animation-delay:40ms}.vai>:nth-child(n+3),.vem>:nth-child(n+3){animation-delay:80ms}
