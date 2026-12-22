@@ -19,13 +19,12 @@ function cao(humor='feliz',op={}){
     :`<path d="M50 142q18 18 52 2" fill="none" stroke="${COR.nariz}" stroke-width="4" stroke-linecap="round"/>`;
   return `<svg class="cao" viewBox="0 0 220 ${op.busto===false?190:250}" role="img" aria-label="Biscoito, o cachorro, ${({feliz:'feliz',atento:'atento',preocupado:'preocupado',fome:'com fome',dormindo:'dormindo'})[humor]}">
   ${op.busto===false?'':`<path d="M100 158Q86 190 82 250H190Q192 190 166 154Z" fill="${COR.pelo}"/><path d="M112 200q10 -14 24 0q6 24 2 50h-30q-2 -30 4 -50z" fill="${COR.pelo2}"/><path d="M98 160Q136 184 170 152L173 163Q138 196 95 171Z" fill="${COR.coleira}"/><circle cx="130" cy="186" r="7.5" fill="${COR.caramelo}"/>`}
-  ${come?`<g class="lanche">${biscoito(66,172,26)}</g>`:''}
   <g class="cabeca"><path class="orE" d="M64 84L70 12Q73 3 79 11L110 66Z" fill="${COR.pelo}"/><path class="orD" d="M130 66L180 20Q189 14 189 26L176 104Z" fill="${COR.pelo}"/><path d="M151 70L179 35L170 92Z" fill="${COR.orelha}"/>
   <path d="M66 74Q92 52 132 58Q178 68 178 112Q176 156 138 164L98 165Q48 164 36 138Q30 116 54 102Q56 86 66 74Z" fill="${COR.pelo}"/>
   <path d="M34 130Q50 116 84 124Q112 132 108 148Q100 166 74 165Q38 162 34 130Z" fill="${COR.focinho}"/>
   ${olho(74,92,11,14,.8)}${olho(121,97,18,19,1.1)}${sob(72,68,20,h.b1,1)}${sob(124,67,32,h.b2,1)}
   <ellipse cx="46" cy="120" rx="18" ry="14" fill="${COR.nariz}"/><ellipse cx="41" cy="114" rx="5" ry="3" fill="#fff" opacity=".75"/>${boca}</g>
-  ${come&&op.busto!==false?`<path d="M110 236Q70 236 66 204" fill="none" stroke="${COR.pelo}" stroke-width="22" stroke-linecap="round"/><ellipse cx="64" cy="200" rx="13" ry="12" fill="#fff"/><path d="M59 193v7M66 192v7" stroke="${COR.pelo}" stroke-width="2.5" stroke-linecap="round"/>`:''}
+  ${come?`<g class="lanche">${op.busto===false?'':`<path d="M110 236Q70 236 64 208" fill="none" stroke="${COR.pelo}" stroke-width="22" stroke-linecap="round"/>`}${biscoito(64,166,27)}<g transform="translate(0 ${op.busto===false?-14:-5})"><ellipse cx="62" cy="200" rx="14" ry="12" fill="#fff"/><path d="M57 192v7M65 191v7" stroke="${COR.pelo}" stroke-width="2.5" stroke-linecap="round"/></g></g>`:''}
   </svg>`;
 }
 
