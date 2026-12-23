@@ -1,6 +1,0 @@
-android/.gradle/
-android/app/build/
-android/build/
-servidor/.wrangler/
-node_modules/
-android/testes/package*.json

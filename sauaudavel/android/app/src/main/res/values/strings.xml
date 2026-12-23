@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_nome">sAUAUdável</string>
-    <string name="widget_pequeno">Ofensiva</string>
-    <string name="widget_pequeno_desc">Seus dias seguidos, com o Biscoito</string>
-    <string name="widget_medio">Dia e ofensiva</string>
-    <string name="widget_medio_desc">Calorias de hoje, próxima refeição e a semana</string>
-</resources>
